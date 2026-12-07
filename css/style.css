@@ -87,7 +87,7 @@ body::before {
   pointer-events: none; z-index: 5;
 }
 
-#petals { position: fixed; inset: 0; pointer-events: none; z-index: 1; clip-path: inset(12px round 24px); }
+#petals { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; clip-path: inset(12px round 24px); }
 button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; }
 
 /* ---------- Экран меню ---------- */
@@ -237,6 +237,18 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 }
 .music:hover, .music:focus-visible { border-color: #fff; background: rgba(204, 29, 23, .4); transform: translateY(-2px); outline: none; }
 .music[hidden] { display: none; }
+/* ползунок громкости: тонкая дорожка, заполненная красным, и маленький белый бегунок */
+.vol {
+  --v: 18%; -webkit-appearance: none; appearance: none; flex: none;
+  width: 56px; height: 4px; border-radius: 4px; margin: 0 .2rem; cursor: pointer; outline: none;
+  background: linear-gradient(90deg, var(--red) var(--v), rgba(255, 255, 255, .22) var(--v));
+}
+.vol[hidden] { display: none; }
+.vol::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 12px; border-radius: 50%; background: #f6f3ef; border: 0; box-shadow: 0 0 0 2px rgba(0, 0, 0, .55); transition: transform .15s; }
+.vol::-moz-range-thumb { width: 12px; height: 12px; border-radius: 50%; background: #f6f3ef; border: 0; box-shadow: 0 0 0 2px rgba(0, 0, 0, .55); }
+.vol::-moz-range-track { background: transparent; height: 4px; }
+.vol:hover::-webkit-slider-thumb, .vol:focus-visible::-webkit-slider-thumb { transform: scale(1.25); }
+.vol:focus-visible { box-shadow: 0 0 0 3px rgba(255, 255, 255, .25); }
 .note { width: 18px; height: 18px; flex: none; color: rgba(246, 243, 239, .9); overflow: visible; }
 .note .slash { stroke: var(--red); stroke-width: 2.6; opacity: 1; transition: opacity .2s; }   /* перечёркнута, пока звук выключен */
 .music.on .note .slash { opacity: 0; }
@@ -249,8 +261,8 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 @keyframes eq { 0%, 100% { height: 4px; } 50% { height: 16px; } }
 
 .members {
-  display: inline-block; padding: .3rem 1rem; border-radius: 999px;
-  font-size: 1.1rem; letter-spacing: .08em;
+  display: inline-block; padding: .3rem .9rem; border-radius: 999px;
+  font-size: 1.05rem; letter-spacing: .06em; white-space: nowrap;
   background: rgba(0, 0, 0, .45); border: 1px solid rgba(255, 255, 255, .2);
 }
 
@@ -361,14 +373,14 @@ a.rel-item:hover { border-color: var(--red); background: rgba(204, 29, 23, .18);
 .rel-item b { font-family: var(--font-head); font-weight: 400; font-size: 1.3rem; letter-spacing: .06em; display: block; }
 .rel-item small { opacity: .75; }
 
-.leader-list { display: flex; gap: .9rem; flex-wrap: wrap; }
+.leader-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: .9rem; }
 .leader {
-  flex: 1 1 200px; text-align: center; padding: 1rem; border-radius: 18px;
+  text-align: center; padding: 1rem .6rem; border-radius: 18px; min-width: 0;
   background: linear-gradient(180deg, rgba(204, 29, 23, .3), rgba(10, 10, 8, .5));
   border: 1px solid rgba(255, 255, 255, .25);
 }
 .leader .role { color: #ff6a64; letter-spacing: .3em; text-transform: uppercase; font-size: .8rem; }
-.leader h3 { font-family: var(--font-head); font-weight: 400; font-size: 2rem; letter-spacing: .08em; }
+.leader h3 { font-family: var(--font-head); font-weight: 400; font-size: 1.8rem; letter-spacing: .06em; overflow-wrap: anywhere; }
 
 .skin-view {
   border-radius: 16px; overflow: hidden; border: 1px solid rgba(255, 255, 255, .5);
@@ -402,8 +414,23 @@ a.rel-item:hover { border-color: var(--red); background: rgba(204, 29, 23, .18);
   background: linear-gradient(90deg, var(--red), var(--blood));
   border: 1px solid #fff; transition: transform .2s, filter .2s;
 }
+.join-links { display: flex; gap: .8rem; justify-content: center; flex-wrap: wrap; margin-top: .9rem; }
+.btn.tg { background: linear-gradient(90deg, #2a8fc7, #1b5f8a); }
+.btn.ds { background: linear-gradient(90deg, #5865f2, #3a43a8); }
 .btn:hover { transform: translateY(-2px); filter: brightness(1.2); }
 .btn.disabled { opacity: .45; pointer-events: none; }
+/* надпись «Набор открыт» вместо кнопки анкеты */
+.recruit {
+  display: flex; align-items: center; justify-content: center; gap: .7rem; margin: .2rem 0 .4rem;
+  font-family: var(--font-head); font-size: 1.45rem; letter-spacing: .16em; text-transform: uppercase;
+  color: #fff; text-shadow: 0 0 14px rgba(204, 29, 23, .75), 0 2px 0 rgba(0, 0, 0, .6);
+}
+.recruit::before {
+  content: ""; width: .6rem; height: .6rem; border-radius: 50%;
+  background: var(--red); box-shadow: 0 0 10px var(--red);
+  animation: recruit-pulse 1.8s ease-in-out infinite;
+}
+@keyframes recruit-pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .45; transform: scale(.75); } }
 
 @keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
 

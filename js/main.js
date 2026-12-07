@@ -121,12 +121,15 @@
   }
 
   function joinHtml() {
-    var link = C.applicationUrl
-      ? '<a class="btn" href="' + esc(C.applicationUrl) + '" target="_blank" rel="noopener">Подать анкету</a>'
-      : '<span class="btn disabled" title="Ссылка скоро появится">Подать анкету</span>';
+    var L = C.links || {};
     return '<div class="join"><p>Заполни анкету: сначала получаешь приписку испытательного срока, затем — клановую.</p>' +
       '<div class="tags"><div>Испытательный срок<b>' + esc(C.probationTag) + "</b></div>" +
-      "<div>Участник<b>" + esc(C.tag) + "</b></div></div>" + link + "</div>";
+      "<div>Участник<b>" + esc(C.tag) + "</b></div></div>" +
+      '<div class="recruit">Набор открыт</div>' +
+      '<div class="join-links">' +
+      (L.telegram ? '<a class="btn tg" href="' + esc(L.telegram) + '" target="_blank" rel="noopener">Telegram</a>' : "") +
+      (L.discord ? '<a class="btn ds" href="' + esc(L.discord) + '" target="_blank" rel="noopener">Discord</a>' : "") +
+      "</div></div>";
   }
 
   var SHOW = (C.showcase && C.showcase.length) ? C.showcase : C.skins.map(function (s) { return { name: s.name, file: s.file }; });
@@ -331,7 +334,17 @@
     var bgm = new Audio(C.music.file);
     bgm.loop = true; bgm.preload = "auto";
     bgm.volume = typeof C.music.volume === "number" ? C.music.volume : 0.35;
-    var KEY = "lanvp-music";
+    var KEY = "lanvp-music", VKEY = "lanvp-volume", vol = $("#volume");
+    if (vol) {                                    // ползунок громкости; значение запоминается
+      var sv = null; try { sv = localStorage.getItem(VKEY); } catch (e) {}
+      if (sv !== null && !isNaN(+sv)) bgm.volume = Math.min(1, Math.max(0, +sv));
+      var paint = function () { vol.value = Math.round(bgm.volume * 100); vol.style.setProperty("--v", vol.value + "%"); };
+      paint();
+      vol.addEventListener("input", function () {
+        bgm.volume = vol.value / 100; paint();
+        try { localStorage.setItem(VKEY, String(bgm.volume)); } catch (e) {}
+      });
+    }
     var saved = function () { try { return localStorage.getItem(KEY); } catch (e) { return null; } };
     var save = function (v) { try { localStorage.setItem(KEY, v); } catch (e) {} };
     var ui = function (on) { musicBtn.classList.toggle("on", on); musicBtn.setAttribute("aria-pressed", on ? "true" : "false"); };
@@ -348,13 +361,13 @@
     if (saved() !== "off") {
       play();                                     // браузер может заблокировать — тогда включим при первом действии
       var kick = function (e) {
-        if (e.target && musicBtn.contains(e.target)) return;
+        if (e.target && (musicBtn.contains(e.target) || e.target === vol)) return;
         ["click", "keydown", "touchend"].forEach(function (t) { removeEventListener(t, kick, true); });
         if (saved() !== "off" && bgm.paused) play();
       };
       ["click", "keydown", "touchend"].forEach(function (t) { addEventListener(t, kick, true); });
     }
-  } else if (musicBtn) { musicBtn.hidden = true; }
+  } else if (musicBtn) { musicBtn.hidden = true; var v0 = $("#volume"); if (v0) v0.hidden = true; }
 
   /* ---------- «Вступить» убегает от нажатия (как кнопка выхода в MiSide) ---------- */
   var runBtn = $('.menu-btn[data-open="join"]'), RA = C.runAway || {};
