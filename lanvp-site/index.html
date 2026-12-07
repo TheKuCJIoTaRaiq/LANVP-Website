@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="darkreader-lock">
+  <title>LANVP — Les Anges Ne Volent Pas</title>
+  <meta name="description" content="Les Anges Ne Volent Pas (LANVP) — клан. Скины, союзы, вступление.">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <canvas id="petals"></canvas>
+
+  <div class="menu-screen">
+    <aside class="menu">
+      <header class="logo">
+        <h1><button class="logo-btn" id="logo" aria-label="LANVP — Les Anges Ne Volent Pas" title="Нажми">LANVP</button></h1>
+        <div class="hint" id="logo-hint" aria-hidden="true">
+          <svg viewBox="0 0 56 34" width="48" height="29" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M54 14 C40 6 24 8 8 17 M8 17 L18 16.8 M8 17 L13.4 8.6"/></svg>
+          <span>клик</span>
+        </div>
+      </header>
+
+      <nav class="menu-list">
+        <button class="menu-btn" data-open="skins">Скины</button>
+        <button class="menu-btn" data-open="allies">Союзы</button>
+        <button class="menu-btn" data-open="neutrals">Нейтралы</button>
+        <button class="menu-btn" data-open="enemies">Враги</button>
+        <button class="menu-btn" data-open="leaders">Лидеры</button>
+        <button class="menu-btn primary" data-open="join">Вступить</button>
+      </nav>
+
+      <div class="status">
+        <div class="members">Участников: <b id="members-count">-</b></div>
+        <button class="music" id="music" type="button" aria-label="Музыка вкл/выкл" aria-pressed="false" title="Музыка">
+          <svg class="note" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/><line class="slash" x1="3" y1="3" x2="22" y2="22"/></svg>
+          <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        </button>
+      </div>
+    </aside>
+
+    <div class="stage" id="stage">
+      <section class="showcase" id="showcase" aria-label="Арты и фото клана" title="Открыть арты">
+        <div class="slide" id="showcase-a"><img alt=""></div>
+        <div class="slide" id="showcase-b"><img alt=""></div>
+      </section>
+    </div>
+  </div>
+
+  <div class="overlay" id="overlay" aria-hidden="true">
+    <div class="window" role="dialog" aria-modal="true" aria-labelledby="win-title">
+      <header class="win-head">
+        <h2 id="win-title"></h2>
+        <button class="win-close" id="win-close" aria-label="Закрыть">×</button>
+      </header>
+      <div class="win-body" id="win-body"></div>
+    </div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
