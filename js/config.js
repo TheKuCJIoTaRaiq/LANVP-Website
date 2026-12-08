@@ -35,6 +35,10 @@ window.LANVP_CONFIG = {
     discord:  "https://discord.gg/NwN7Bt6bYd"
   },
 
+  // Подпись автора сайта (еле заметная, в левом нижнем углу). Клик открывает окно с контактами:
+  // telegram — ник без @ (откроется ссылка), discord — ник (Discord не даёт ссылок на ники, поэтому он копируется).
+  author: { name: "TheKuCJloTa", telegram: "CWS_Raiq_Enjoyer", discord: "zzeffffezz_33917" },
+
   leaders: [
     { name: "Alastor", role: "Лидер" },
     { name: "Tokz",    role: "Лидер" },

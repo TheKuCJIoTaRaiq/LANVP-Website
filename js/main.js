@@ -4,6 +4,9 @@
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 
+  // главный экран выезжает плавно: класс ready включает анимации появления (см. css, «Появление главного экрана»)
+  requestAnimationFrame(function () { requestAnimationFrame(function () { document.body.classList.add("ready"); }); });
+
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
@@ -132,6 +135,15 @@
       "</div></div>";
   }
 
+  function authorHtml() {
+    var A = C.author || {};
+    var row = function (label, user) {
+      return user ? '<button type="button" class="contact" data-copy="' + esc(user) + '"><span class="c-label">' + label +
+        '</span><span class="c-user">' + esc(user) + "</span></button>" : "";
+    };
+    return '<div class="contacts">' + row("Telegram", A.telegram) + row("Discord", A.discord) + "</div>";
+  }
+
   var SHOW = (C.showcase && C.showcase.length) ? C.showcase : C.skins.map(function (s) { return { name: s.name, file: s.file }; });
 
   function skinsHtml(list, gallery) {
@@ -143,12 +155,22 @@
   }
 
   function bindSkins(list, start) {
-    var big = $("#skin-big"), name = $("#skin-name");
+    var big = $("#skin-big"), name = $("#skin-name"), token = 0, first = true;
     var show = function (i) {
-      var s = list[i];
-      big.src = s.file; big.alt = s.name;
+      var s = list[i], t = ++token;
       name.textContent = s.name + (s.note ? " — " + s.note : "");
       $$(".skin-thumbs button").forEach(function (b) { b.classList.toggle("on", +b.dataset.i === i); });
+      if (first) { first = false; big.src = s.file; big.alt = s.name; return; }
+      big.style.opacity = 0;                          // старый арт гаснет, новый проявляется, когда догрузится
+      setTimeout(function () {
+        if (t !== token) return;
+        var im = new Image();
+        im.onload = im.onerror = function () {
+          if (t !== token) return;
+          big.src = s.file; big.alt = s.name; big.style.opacity = 1;
+        };
+        im.src = s.file;
+      }, 170);
     };
     $$(".skin-thumbs button").forEach(function (b) {
       b.addEventListener("click", function () { sfx.click(); show(+b.dataset.i); });
@@ -164,14 +186,19 @@
     lastBtn = btn || null;
     sfx.open();
     overlay.classList.toggle("wide", key === "skins" || key === "gallery");
+    overlay.classList.toggle("small", key === "author");
     if (key === "skins") { title.textContent = "Скины"; body.innerHTML = skinsHtml(C.skins, false); bindSkins(C.skins, 0); }
     else if (key === "gallery") { title.textContent = "Арты"; body.innerHTML = skinsHtml(SHOW, true); bindSkins(SHOW, start || 0); }
     else if (key === "leaders") { title.textContent = "Лидеры"; body.innerHTML = leadersHtml(); }
+    else if (key === "author") { title.textContent = "Контакты"; body.innerHTML = authorHtml(); }
     else if (key === "join") { title.textContent = "Вступление"; body.innerHTML = joinHtml(); }
     else { title.textContent = relTitles[key]; body.innerHTML = relationsHtml(key); }
+    $$(".rel-item, .leader, .contact, .empty, .skin-view, .skin-name, .skin-thumbs button, .join > *", body).forEach(function (el, i) {
+      el.classList.add("reveal"); el.style.setProperty("--i", Math.min(i, 10));
+    });
     overlay.classList.add("open");
     overlay.setAttribute("aria-hidden", "false");
-    $("#win-close").focus();
+    $("#win-close").focus({ preventScroll: true });
   }
 
   function closeWin() {
@@ -185,12 +212,30 @@
   $$("[data-open]").forEach(function (b) {
     b.addEventListener("click", function () { openWin(b.dataset.open, b); });
   });
+  // клик по строке контакта копирует ник в буфер обмена
+  body.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("[data-copy]");
+    if (!b) return;
+    var text = b.getAttribute("data-copy"), out = b.querySelector(".c-user"), done = function (ok) {
+      out.textContent = ok ? "Скопировано" : text;
+      b.classList.toggle("copied", ok);
+      clearTimeout(b._t); b._t = setTimeout(function () { out.textContent = text; b.classList.remove("copied"); }, 1800);
+    };
+    var fallback = function () {
+      var ta = document.createElement("textarea"); ta.value = text; ta.style.cssText = "position:fixed;opacity:0";
+      document.body.appendChild(ta); ta.select(); var ok = false;
+      try { ok = document.execCommand("copy"); } catch (err) {}
+      document.body.removeChild(ta); done(ok);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { done(true); }, fallback);
+    else fallback();
+  });
   $("#win-close").addEventListener("click", closeWin);
   overlay.addEventListener("click", function (e) { if (e.target === overlay) closeWin(); });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeWin(); });
   $$(".menu-btn").forEach(function (b) { b.addEventListener("mouseenter", sfx.hover); });
   document.addEventListener("click", function (e) {
-    var b = e.target.closest && e.target.closest(".btn:not(.disabled)");
+    var b = e.target.closest && e.target.closest(".btn:not(.disabled), .contact");
     if (b) sfx.click();
   });
 
