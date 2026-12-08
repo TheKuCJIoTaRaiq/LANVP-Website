@@ -182,18 +182,138 @@
   var overlay = $("#overlay"), body = $("#win-body"), title = $("#win-title");
   var lastBtn = null;
 
+  /* ---------- Союзы ---------- */
+  var tick = null, clanSwap = 0;
+  var GLYPHS = "ᚠᚢᚦᚨᚱᚲᛉᛊᛏᛒᛗᛟ ァィゥェォカキクケコサシスセソ ㄱㄴㄷㄹㅁㅂㅅㅇㅈㅊ αβγδζξψωΩΣ ԱԲԳԴԶԹԺ ა ბ გ დ ზ თ ж ъ ѣ ѫ ⌘⍟⎈⏃⍙⌬ אבגדהוזחט";
+  function scramble() {
+    var g = Array.from(GLYPHS.replace(/ /g, "")), n = 5 + Math.floor(Math.random() * 5), o = "";
+    for (var i = 0; i < n; i++) o += g[Math.floor(Math.random() * g.length)];
+    return o;
+  }
+  function stopTick() { if (tick) { clearInterval(tick); tick = null; } }
+  function startTick() {
+    stopTick();
+    var els = $$(".unknown", body);
+    if (!els.length) return;
+    var run = function () { els.forEach(function (el) { el.textContent = scramble(); }); };
+    run(); tick = setInterval(run, 110);
+  }
+  function leaderHtml(c) {
+    return c.leader ? '<span class="who">' + esc(c.leader) + "</span>" : '<span class="who unknown" aria-label="неизвестен"></span>';
+  }
+  var clanKey = "allies";                       // какой раздел открыт: союзы или нейтралы (у обоих карточки кланов)
+  var CLAN_KEYS = { allies: 1, neutrals: 1, enemies: 1 };
+  function alliesHtml() {
+    var list = C.relations[clanKey] || [];
+    if (!list.length) return '<p class="empty">Здесь пока никого нет.</p>';
+    return '<div class="rel-list clans">' + list.map(function (c, i) {
+      return '<button class="rel-item clan" data-c="' + i + '"><b>' + esc(c.name) + "</b></button>";
+    }).join("") + "</div>";
+  }
+  function clanHtml(c) {
+    var sk = c.skins || [];
+    return '<button class="back" id="clan-back">← ' + esc(relTitles[clanKey]) + '</button>' +
+      '<div class="clan-head"><div class="clan-name">' + esc(c.name) + "</div>" +
+      '<div class="clan-tags">' + esc(c.tags) + "</div>" +
+      (c.note !== undefined && !c.leader
+        ? '<div class="clan-note">' + esc(c.note) + "</div></div>"          // у врагов вместо лидера — комментарий
+        : '<div class="clan-leader">Лидер: ' + leaderHtml(c) + "</div></div>") +
+      (sk.length
+        ? '<div class="skin-view fit"><img id="skin-big" alt=""><button class="nav prev" aria-label="Назад">‹</button><button class="nav next" aria-label="Вперёд">›</button></div>' +
+          '<div class="skin-name" id="skin-name"></div>' +
+          '<div class="skin-thumbs g">' + sk.map(function (s, i) {
+            return '<button data-i="' + i + '" aria-label="' + esc(s.name) + '"><img src="' + esc(s.file) + '" alt=""></button>';
+          }).join("") + "</div>"
+        : '<p class="empty soon">Скины скоро появятся.</p>');
+  }
+  var winEl = $(".window"), winTimer = 0;
+  function swapBody(fn) {                       // плавная смена содержимого окна + плавное изменение его высоты
+    var t = ++clanSwap;
+    clearTimeout(winTimer);
+    var h0 = winEl.offsetHeight;
+    winEl.style.transition = "none"; winEl.style.height = h0 + "px";   // фиксируем текущую высоту
+    body.classList.add("swap");
+    setTimeout(function () {
+      if (t !== clanSwap) return;
+      stopTick(); fn();
+      $$(".rel-item, .clan-head, .back, .skin-view, .skin-name, .skin-thumbs button, .empty", body).forEach(function (el, i) {
+        el.classList.add("reveal"); el.style.setProperty("--i", Math.min(i, 10));
+      });
+      body.scrollTop = 0;
+      var grow = function () {
+        if (t !== clanSwap) return;
+        winEl.style.height = "auto";
+        var h1 = winEl.offsetHeight;
+        winEl.style.height = h0 + "px"; winEl.offsetHeight;
+        winEl.style.transition = "height .55s cubic-bezier(.65, 0, .35, 1)";
+        winEl.style.height = h1 + "px";
+        body.classList.remove("swap");
+        winTimer = setTimeout(function () { winEl.style.height = ""; winEl.style.transition = ""; }, 600);
+      };
+      var pending = $$("img", body).filter(function (im) { return !im.complete; });   // ждём картинки, чтобы высота была точной
+      if (!pending.length) { grow(); return; }
+      var left = pending.length, fired = false;
+      var one = function () { if (--left <= 0 && !fired) { fired = true; grow(); } };
+      pending.forEach(function (im) { im.addEventListener("load", one); im.addEventListener("error", one); });
+      setTimeout(function () { if (!fired) { fired = true; grow(); } }, 800);
+    }, 180);
+  }
+  function showAllies(first) {
+    title.textContent = relTitles[clanKey];
+    var go = function () { body.innerHTML = alliesHtml(); };
+    if (first) go(); else swapBody(go);
+  }
+  function showClan(i) {
+    var c = C.relations[clanKey][i];
+    swapBody(function () {
+      title.textContent = c.name;
+      body.innerHTML = clanHtml(c);
+      $("#clan-back").addEventListener("click", function () { sfx.click(); showAllies(false); });
+      if ((c.skins || []).length) {
+        bindSkins(c.skins, 0);
+        var cur = 0, n = c.skins.length;
+        var go = function (d) { cur = (cur + d + n) % n; $$(".skin-thumbs button")[cur].click(); };
+        $(".nav.prev").addEventListener("click", function () { go(-1); });
+        $(".nav.next").addEventListener("click", function () { go(1); });
+        $$(".skin-thumbs button").forEach(function (b) { b.addEventListener("click", function () { cur = +b.dataset.i; }); });
+        var view = $(".skin-view"), x0 = null;
+        view.addEventListener("touchstart", function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+        view.addEventListener("touchend", function (e) {
+          if (x0 === null) return;
+          var dx = e.changedTouches[0].clientX - x0; x0 = null;
+          if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1);
+        });
+        body._arrows = go;
+      } else body._arrows = null;
+      startTick();
+    });
+  }
+  body.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest(".rel-item.clan");
+    if (b) showClan(+b.dataset.c);
+  });
+  document.addEventListener("keydown", function (e) {
+    if (!overlay.classList.contains("open") || !body._arrows) return;
+    if (e.key === "ArrowLeft") body._arrows(-1);
+    else if (e.key === "ArrowRight") body._arrows(1);
+  });
+
+
   function openWin(key, btn, start) {
     lastBtn = btn || null;
     sfx.open();
-    overlay.classList.toggle("wide", key === "skins" || key === "gallery");
+    clearTimeout(winTimer); clanSwap++; winEl.style.height = ""; winEl.style.transition = ""; body.classList.remove("swap");
+    overlay.classList.toggle("wide", key === "skins" || key === "gallery" || !!CLAN_KEYS[key]);
+    body._arrows = null; stopTick();
     overlay.classList.toggle("small", key === "author");
     if (key === "skins") { title.textContent = "Скины"; body.innerHTML = skinsHtml(C.skins, false); bindSkins(C.skins, 0); }
     else if (key === "gallery") { title.textContent = "Арты"; body.innerHTML = skinsHtml(SHOW, true); bindSkins(SHOW, start || 0); }
     else if (key === "leaders") { title.textContent = "Лидеры"; body.innerHTML = leadersHtml(); }
     else if (key === "author") { title.textContent = "Контакты"; body.innerHTML = authorHtml(); }
+    else if (CLAN_KEYS[key]) { clanKey = key; showAllies(true); }
     else if (key === "join") { title.textContent = "Вступление"; body.innerHTML = joinHtml(); }
     else { title.textContent = relTitles[key]; body.innerHTML = relationsHtml(key); }
-    $$(".rel-item, .leader, .contact, .empty, .skin-view, .skin-name, .skin-thumbs button, .join > *", body).forEach(function (el, i) {
+    $$(".rel-item, .clan-head, .leader, .contact, .empty, .skin-view, .skin-name, .skin-thumbs button, .join > *", body).forEach(function (el, i) {
       el.classList.add("reveal"); el.style.setProperty("--i", Math.min(i, 10));
     });
     overlay.classList.add("open");
@@ -205,6 +325,7 @@
     if (!overlay.classList.contains("open")) return;
     sfx.close();
     overlay.classList.remove("open");
+    setTimeout(function () { if (!overlay.classList.contains("open")) stopTick(); }, 400);
     overlay.setAttribute("aria-hidden", "true");
     if (lastBtn) lastBtn.focus();
   }

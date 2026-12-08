@@ -45,11 +45,40 @@ window.LANVP_CONFIG = {
     { name: "Tamik",   role: "Лидер" }
   ],
 
-  // Союзы / Нейтралы / Враги — добавляй кланы объектами { name, note, url }
+  // Союзы, нейтралы и враги (оформлены одинаково; у врагов вместо leader — note: комментарий). Скины клана: положи картинки в assets/allies/<id>/ и перечисли в skins:
+  //   skins: [ { name: "Скин 1", file: "assets/allies/avalon/1.jpg" } ]
+  // leader: "" — лидер неизвестен (покажется меняющаяся надпись).
   relations: {
-    allies:   [],
-    neutrals: [],
-    enemies:  []
+    allies: [
+      { id: "axo", tags: "AXO", name: "AXOLOTL", leader: "", skins: [] },
+      { id: "drim", tags: "DRIM", name: "THE DREAMLESS IMPERIUM", leader: "", skins: [] },
+      { id: "avalon", tags: "AVA / AVALON", name: "AVALON", leader: "@To_mor1", skins: [] },
+      { id: "sot", tags: "SOT", name: "SWORD OF THERMIS", leader: "@Polly_0079", skins: [] },
+      { id: "kor", tags: "KOR", name: "KING OF REQUEIM", leader: "", skins: [] },
+      { id: "bellanity", tags: "BNTY / BELLANITY", name: "BELLANITY", leader: "", skins: [] },
+      { id: "ter", tags: "TER", name: "Tarnished Empire Rising", leader: "@UlymerTG", skins: [] },
+      { id: "rmpt", tags: "RMPT", name: "REIGN OF MIGHTY PHOENIX TAMOLARS", leader: "", skins: [] },
+      { id: "yakuza", tags: "YAKZ", name: "YAKUZA", leader: "", skins: [] },
+      { id: "ruina", tags: "RUINA / RUIN / RNA / RUiNA / ruina", name: "RUINA", leader: "@EmmMyauso", skins: [] },
+      { id: "brd", tags: "BRD", name: "BIRDS ROYAL DAWN", leader: "", skins: [] }
+    ],
+    neutrals: [
+      { id: "cop", tags: "COP", name: "Constellation of Predators", leader: "@NoobBurmalda", skins: [] },
+      { id: "giowr", tags: "GIOWr / 1GIOWr1", name: "The gluttony of withered roses", leader: "@Ma33ilLA", skins: [] },
+      { id: "spla", tags: "SpLa", name: "Spellbinding Lavender", leader: "@M1ntXXX", skins: [] },
+      { id: "acmoon", tags: "AcMOON", name: "Artic Moon", leader: "@crimless", skins: [] },
+      { id: "varu", tags: "VARU", name: "The Emerald Dominion of Pikvaru", leader: "@liwkik", skins: [] },
+      { id: "dfl", tags: "DFL", name: "Double Fedora Lovers", leader: "@mrYarii", skins: [] },
+      { id: "rsp", tags: "RSP", name: "Rising Star Paradise", leader: "@Duper_Ars", skins: [] },
+      { id: "ifu", tags: "IFu", name: "Illusion du Firmament Uni", leader: "@Avienn_3fps", skins: [] }
+    ],
+    enemies: [
+      { id: "wef", tags: "WEF / IWEFI", name: "WYWERNS OF THE ETERNAL FOREST", note: "Доживают последние дни. Распад близок.", skins: [] },
+      { id: "triad", tags: "TRIAD", name: "TRIAD OF THE PHOENIXES", note: "Более не хотят сражаться, ищут мира.", skins: [] },
+      { id: "sclk", tags: "SCLK", name: "The Festive City of Silence", note: "Доживают последние дни, прячась от нас.", skins: [] },
+      { id: "exile", tags: "EXILE", name: "Wrath Of The Exiled", note: "Более менее активный враг, но все еще слабый.", skins: [] },
+      { id: "prax", tags: "PRAX", name: "PRAEXIS", note: "Слабоваты, иногда можем сражаться на одной стороне.", skins: [] }
+    ]
   },
 
   // Витрина на главном экране: арты и фото со сходок, меняются по кругу.

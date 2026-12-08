@@ -24,7 +24,7 @@ lanvp-site/
 
 - `membersCount` — число участников (пока `null` → показывает `-`)
 - `applicationUrl` — ссылка на анкетницу (пока пусто → кнопки неактивны)
-- `relations` — списки `allies` / `neutrals` / `enemies`, формат `{ name, note, url }`
+- `relations` — списки `allies` / `neutrals` / `enemies`; союзы и нейтралы — карточки кланов `{ id, tags, name, leader, skins }`
 - `showcase` — арты и фото на главном экране (кладутся в `assets/gallery/`, пути перечислены в списке)
 - `membersCount` / `membersApprox` — число участников; `membersApprox: true` показывает «~184»
 - `music` — файл и громкость фоновой музыки (включается при первом клике, кнопка под меню её выключает)
