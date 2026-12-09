@@ -154,23 +154,56 @@
       }).join("") + "</div>";
   }
 
+  // плавное изменение высоты окна и рамки арта (как в разделах Союзы/Нейтралы/Враги)
+  function morphHeight(change, view) {
+    var w = $(".window");
+    if (!w) { change(); return; }
+    clearTimeout(w._mh);                                      // быстрые клики: прерываем прошлую анимацию, берём текущий размер
+    var h0 = w.offsetHeight, vw0 = 0, vh0 = 0;
+    if (view) { vw0 = view.offsetWidth; vh0 = view.offsetHeight; view.classList.remove("morph"); view.style.transition = "none"; view.style.width = ""; view.style.height = ""; }
+    w.style.transition = "none"; w.style.height = h0 + "px";
+    change();
+    w.style.height = "auto";
+    var h1 = w.offsetHeight, vw1 = 0, vh1 = 0;
+    if (view) { vw1 = view.offsetWidth; vh1 = view.offsetHeight; if (vw0 < 40 || vh0 < 40 || vw1 < 40 || vh1 < 40) view = null; }   // защита от нулевых размеров
+    w.style.height = h0 + "px";
+    if (view) { view.classList.add("morph"); view.style.width = vw0 + "px"; view.style.height = vh0 + "px"; }
+    w.offsetHeight;
+    var ease = "cubic-bezier(.65, 0, .35, 1)";
+    w.style.transition = "height .55s " + ease;
+    w.style.height = h1 + "px";
+    if (view) {
+      view.style.transition = "width .55s " + ease + ", height .55s " + ease;
+      view.style.width = vw1 + "px"; view.style.height = vh1 + "px";
+    }
+    clearTimeout(w._mh);
+    w._mh = setTimeout(function () {
+      w.style.height = ""; w.style.transition = "";
+      if (view) { view.style.width = ""; view.style.height = ""; view.style.transition = ""; view.classList.remove("morph"); }
+    }, 620);
+  }
+
   function bindSkins(list, start) {
     var big = $("#skin-big"), name = $("#skin-name"), token = 0, first = true;
+    var fit = big.parentNode.classList.contains("fit");
     var show = function (i) {
       var s = list[i], t = ++token;
-      name.textContent = s.name + (s.note ? " — " + s.note : "");
       $$(".skin-thumbs button").forEach(function (b) { b.classList.toggle("on", +b.dataset.i === i); });
-      if (first) { first = false; big.src = s.file; big.alt = s.name; return; }
-      big.style.opacity = 0;                          // старый арт гаснет, новый проявляется, когда догрузится
+      var label = s.name + (s.note ? " — " + s.note : "");
+      if (first) { first = false; name.textContent = label; big.src = s.file; big.alt = s.name; return; }
+      big.classList.add("out"); name.classList.add("out");     // старый арт и подпись плавно гаснут
       setTimeout(function () {
         if (t !== token) return;
         var im = new Image();
         im.onload = im.onerror = function () {
           if (t !== token) return;
-          big.src = s.file; big.alt = s.name; big.style.opacity = 1;
+          var apply = function () { name.textContent = label; big.src = s.file; big.alt = s.name; };
+          if (fit) morphHeight(apply, big.parentNode); else apply();
+          big.offsetWidth;                                       // новый арт проявляется, когда догрузится
+          big.classList.remove("out"); name.classList.remove("out");
         };
         im.src = s.file;
-      }, 170);
+      }, 200);
     };
     $$(".skin-thumbs button").forEach(function (b) {
       b.addEventListener("click", function () { sfx.click(); show(+b.dataset.i); });
@@ -203,11 +236,22 @@
   }
   var clanKey = "allies";                       // какой раздел открыт: союзы или нейтралы (у обоих карточки кланов)
   var CLAN_KEYS = { allies: 1, neutrals: 1, enemies: 1 };
+  function nameVars(c) {                        // цвет названия клана (nameColor): один цвет или градиент из двух → --n0, --n1
+    var n = c && c.nameColor;
+    if (!n) return [];
+    if (typeof n === "string") n = [n, n];
+    return [["--n0", n[0]], ["--n1", n[1] || n[0]]];
+  }
+  function themeStyle(c) {                      // палитра клана → CSS-переменные --t0…--t7
+    var th = c.theme;
+    if (!th || th.length < 8) return "";
+    return ' style="' + th.slice(0, 10).map(function (col, k) { return "--t" + k + ":" + esc(col); }).concat(nameVars(c).map(function (v) { return v[0] + ":" + esc(v[1]); })).join(";") + '"';
+  }
   function alliesHtml() {
     var list = C.relations[clanKey] || [];
     if (!list.length) return '<p class="empty">Здесь пока никого нет.</p>';
     return '<div class="rel-list clans">' + list.map(function (c, i) {
-      return '<button class="rel-item clan" data-c="' + i + '"><b>' + esc(c.name) + "</b></button>";
+      return '<button class="rel-item clan' + (c.theme ? ' themed' : '') + (c.theme && c.nameColor ? ' named' : '') + '" data-c="' + i + '"' + themeStyle(c) + '><b>' + esc(c.name) + "</b></button>";
     }).join("") + "</div>";
   }
   function clanHtml(c) {
@@ -258,15 +302,26 @@
       setTimeout(function () { if (!fired) { fired = true; grow(); } }, 800);
     }, 180);
   }
+  function applyTheme(c) {                      // индивидуальная палитра клана (config: theme — 8 цветов)
+    var w = $(".window"), th = c && c.theme;
+    for (var k = 0; k < 10; k++) w.style.removeProperty("--t" + k);
+    w.style.removeProperty("--n0"); w.style.removeProperty("--n1"); w.classList.remove("named");
+    if (th && th.length >= 8) {
+      th.slice(0, 10).forEach(function (col, k) { w.style.setProperty("--t" + k, col); }); w.classList.add("themed");
+      nameVars(c).forEach(function (v) { w.style.setProperty(v[0], v[1]); });
+      if (c.nameColor) w.classList.add("named");
+    } else w.classList.remove("themed");
+  }
   function showAllies(first) {
     title.textContent = relTitles[clanKey];
-    var go = function () { body.innerHTML = alliesHtml(); };
+    var go = function () { applyTheme(null); body.innerHTML = alliesHtml(); };
     if (first) go(); else swapBody(go);
   }
   function showClan(i) {
     var c = C.relations[clanKey][i];
     swapBody(function () {
       title.textContent = c.name;
+      applyTheme(c);
       body.innerHTML = clanHtml(c);
       $("#clan-back").addEventListener("click", function () { sfx.click(); showAllies(false); });
       if ((c.skins || []).length) {
@@ -304,7 +359,7 @@
     sfx.open();
     clearTimeout(winTimer); clanSwap++; winEl.style.height = ""; winEl.style.transition = ""; body.classList.remove("swap");
     overlay.classList.toggle("wide", key === "skins" || key === "gallery" || !!CLAN_KEYS[key]);
-    body._arrows = null; stopTick();
+    body._arrows = null; stopTick(); applyTheme(null);
     overlay.classList.toggle("small", key === "author");
     if (key === "skins") { title.textContent = "Скины"; body.innerHTML = skinsHtml(C.skins, false); bindSkins(C.skins, 0); }
     else if (key === "gallery") { title.textContent = "Арты"; body.innerHTML = skinsHtml(SHOW, true); bindSkins(SHOW, start || 0); }

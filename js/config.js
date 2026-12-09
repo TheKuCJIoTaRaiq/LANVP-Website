@@ -50,8 +50,6 @@ window.LANVP_CONFIG = {
   // leader: "" — лидер неизвестен (покажется меняющаяся надпись).
   relations: {
     allies: [
-      { id: "axo", tags: "AXO", name: "AXOLOTL", leader: "", skins: [] },
-      { id: "drim", tags: "DRIM", name: "THE DREAMLESS IMPERIUM", leader: "", skins: [] },
       { id: "avalon", tags: "AVA / AVALON", name: "AVALON", leader: "@To_mor1", skins: [] },
       { id: "sot", tags: "SOT", name: "SWORD OF THERMIS", leader: "@Polly_0079", skins: [] },
       { id: "kor", tags: "KOR", name: "KING OF REQUEIM", leader: "", skins: [] },
@@ -73,11 +71,42 @@ window.LANVP_CONFIG = {
       { id: "ifu", tags: "IFu", name: "Illusion du Firmament Uni", leader: "@Avienn_3fps", skins: [] }
     ],
     enemies: [
-      { id: "wef", tags: "WEF / IWEFI", name: "WYWERNS OF THE ETERNAL FOREST", note: "Доживают последние дни. Распад близок.", skins: [] },
-      { id: "triad", tags: "TRIAD", name: "TRIAD OF THE PHOENIXES", note: "Более не хотят сражаться, ищут мира.", skins: [] },
-      { id: "sclk", tags: "SCLK", name: "The Festive City of Silence", note: "Доживают последние дни, прячась от нас.", skins: [] },
-      { id: "exile", tags: "EXILE", name: "Wrath Of The Exiled", note: "Более менее активный враг, но все еще слабый.", skins: [] },
-      { id: "prax", tags: "PRAX", name: "PRAEXIS", note: "Слабоваты, иногда можем сражаться на одной стороне.", skins: [] }
+      { id: "wef", tags: "WEF / IWEFI", name: "WYWERNS OF THE ETERNAL FOREST", note: "Доживают последние дни. Распад близок.",
+        // палитра вкладки (тёмный → светлый): фон ×3, акценты ×3, светлый ×2
+        theme: ["#17302a", "#183a30", "#185a42", "#1a705a", "#1d8169", "#54b58c", "#8ee3bf", "#daceb9"],
+        skins: [
+          { name: "WEF — Official member", file: "assets/skins/wef1.jpg" },
+          { name: "IWEFI — Probation member", file: "assets/skins/wef2.jpg" }
+        ] },
+      { id: "triad", tags: "TRIAD", name: "TRIAD OF THE PHOENIXES", note: "Более не хотят сражаться, ищут мира.",
+        // палитра вкладки: 8 цветов как у WEF + необязательный 9-й (яркий синий для свечения и наведения)
+        theme: ["#121131", "#141266", "#0f1585", "#0f1fbb", "#282ac2", "#1653c6", "#2794e5", "#b6c2ba", "#1978e9"],
+        nameColor: "#ffffff",                       // цвет названия: один цвет или два (градиент слева направо)
+        skins: [
+          { name: "TRIAD — Venuella", file: "assets/skins/triad1.jpg" },
+          { name: "TRIAD — Novus", file: "assets/skins/triad2.jpg" },
+          { name: "TRIAD — Boreal", file: "assets/skins/triad3.jpg" }
+        ] },
+      { id: "sclk", tags: "SCLK", name: "The Festive City of Silence", note: "Доживают последние дни, прячась от нас.",
+        // палитра: 8 основных + необязательные 9-й и 10-й (hover/свечение и приглушённый тон)
+        theme: ["#0c0f10", "#101e2b", "#102a41", "#0f3655", "#0d3d5d", "#0e9691", "#4ad7c9", "#b0afa5", "#0e5176", "#516570"],
+        nameColor: ["#53d5d3", "#a9c5a8"],
+        skins: [
+          { name: "SCLK — Member", file: "assets/skins/sclk1.jpg" },
+          { name: "SCLK — Trial", file: "assets/skins/sclk2.jpg" }
+        ] },
+      { id: "exile", tags: "EXILE", name: "Wrath Of The Exiled", note: "Более менее активный враг, но все еще слабый.",
+        // палитра: тёмный фон ×3 (чёрно-синий → вино), акценты ×3 (кровавые), светлые ×2, 9-й — яркий красный для свечения, 10-й — приглушённый синий
+        theme: ["#06060e", "#202142", "#2e0912", "#610a0c", "#820203", "#bc100a", "#e5564b", "#c8d2e2", "#bc100a", "#2c4765"],
+        nameColor: ["#e5564b", "#c8d2e2"],
+        skins: [
+          { name: "EXILE — Venuella", file: "assets/skins/exile1.jpg" },
+          { name: "EXILE — Feral Korathos", file: "assets/skins/exile2.jpg" },
+          { name: "EXILE — Coniferon", file: "assets/skins/exile3.jpg" },
+          { name: "EXILE — Lucensia", file: "assets/skins/exile4.jpg" }
+        ] },
+      { id: "prax", tags: "PRAX", name: "PRAEXIS", note: "Слабоваты, иногда можем сражаться на одной стороне.", skins: [] },
+      { id: "drim", tags: "DRIM", name: "THE DREAMLESS IMPERIUM", note: "Решили предать нас, и теперь поплатятся.", skins: [] }
     ]
   },
 

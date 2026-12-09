@@ -365,9 +365,15 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
   font-size: 1.6rem; letter-spacing: .12em; text-transform: uppercase;
 }
 .win-close {
-  width: 32px; height: 32px; border-radius: 50%; font-size: 1.4rem; line-height: 1;
+  position: relative; width: 32px; height: 32px; border-radius: 50%; font-size: 0; line-height: 0; padding: 0; color: #fff;
   border: 1px solid rgba(255, 255, 255, .4); transition: background .3s var(--ease), transform .4s var(--ease);
 }
+/* крестик рисуется линиями — ровно по центру, не зависит от шрифта */
+.win-close::before, .win-close::after {
+  content: ""; position: absolute; left: 50%; top: 50%; width: 14px; height: 2px; border-radius: 1px; background: currentColor;
+  translate: -50% -50%; rotate: 45deg;
+}
+.win-close::after { rotate: -45deg; }
 .win-close:hover { background: var(--red); transform: rotate(90deg); }
 
 .win-body { padding: 1.2rem 1.5rem 1.5rem; overflow: auto; scroll-behavior: smooth; }
@@ -403,8 +409,10 @@ a.rel-item:hover { border-color: var(--red); background: rgba(204, 29, 23, .18);
   border-radius: 16px; overflow: hidden; border: 1px solid rgba(255, 255, 255, .5);
   aspect-ratio: 1280 / 731; background: #000;
 }
-.skin-view img { width: 100%; height: 100%; object-fit: cover; display: block; animation: fadein .35s; transition: opacity .25s ease; }
-.skin-name { text-align: center; margin: .5rem 0; font-family: var(--font-head); letter-spacing: .12em; font-size: 1.2rem; }
+.skin-view img { width: 100%; height: 100%; object-fit: cover; display: block; animation: fadein .35s; transition: opacity .3s ease, transform .45s var(--ease); }
+.skin-view img.out { opacity: 0; transform: translateY(8px) scale(.985); }
+.skin-name { text-align: center; margin: .5rem 0; font-family: var(--font-head); letter-spacing: .12em; font-size: 1.2rem; transition: opacity .25s ease, transform .35s var(--ease); }
+.skin-name.out { opacity: 0; transform: translateY(5px); }
 .skin-thumbs { display: grid; grid-template-columns: repeat(6, 1fr); gap: .5rem; }
 .skin-thumbs button {
   border-radius: 10px; overflow: hidden; border: 2px solid transparent; opacity: .6;
@@ -563,3 +571,46 @@ button.rel-item.clan:hover { border-color: var(--red); background: rgba(204, 29,
 
 /* ---------- Враги: комментарий вместо лидера ---------- */
 .clan-note { margin: .5rem auto 0; max-width: 34ch; opacity: .9; font-style: italic; line-height: 1.35; color: #e8c3c1; }
+
+
+/* ---------- Индивидуальная палитра клана (config: theme) ---------- */
+.window.themed {
+  background: linear-gradient(170deg, var(--t0), var(--t1) 55%, var(--t2));
+  border-color: var(--t6);
+  box-shadow: 0 0 0 4px #000, 0 24px 60px rgba(0, 0, 0, .7), 0 0 46px color-mix(in srgb, var(--t8, var(--t4)) 45%, transparent);
+}
+.window.themed .win-head { border-bottom-color: var(--t3); }
+.window.themed #win-title, .window.themed .clan-name { color: var(--t6); }
+.window.themed .clan-tags { color: var(--t5); opacity: 1; }
+.window.themed .clan-note, .window.themed .skin-name, .window.themed .back { color: var(--t7); }
+.window.themed .skin-view { border-color: var(--t9, var(--t5)); }
+.window.themed .skin-thumbs button.on { border-color: var(--t6); }
+.window.themed .skin-thumbs button:hover { opacity: 1; }
+.window.themed .skin-view .nav { border-color: var(--t6); background: color-mix(in srgb, var(--t0) 70%, transparent); color: var(--t7); }
+.window.themed .skin-view .nav:hover { background: var(--t8, var(--t4)); }
+.window.themed .win-close { color: var(--t7); }
+
+.window.themed .win-head { background: linear-gradient(90deg, color-mix(in srgb, var(--t3) 60%, transparent), transparent); }
+.window.themed .win-close { color: var(--t7); border-color: var(--t5); }
+.window.themed .win-close:hover { background: var(--t8, var(--t4)); }
+.window.themed .who.unknown { color: var(--t7); text-shadow: 0 0 8px var(--t5); }
+
+/* рамка арта плавно меняет размер вместе с окном */
+.skin-view.morph { overflow: hidden; }
+.skin-view.morph img { width: 100%; height: 100%; max-height: none; object-fit: contain; }
+
+/* карточки кланов в списке — в палитре клана */
+button.rel-item.clan.themed {
+  background: linear-gradient(170deg, var(--t0), var(--t1) 55%, var(--t2));
+  border-color: var(--t5);
+}
+button.rel-item.clan.themed b { color: var(--t6); }
+button.rel-item.clan.themed:hover { border-color: var(--t7); background: linear-gradient(170deg, var(--t1), var(--t2) 55%, var(--t3)); box-shadow: 0 6px 20px color-mix(in srgb, var(--t8, var(--t4)) 45%, transparent); }
+
+/* цвет названия клана (config: nameColor) — один цвет или градиент */
+.window.themed.named #win-title, .window.themed.named .clan-name,
+button.rel-item.clan.themed.named b {
+  background: linear-gradient(90deg, var(--n0), var(--n1));
+  -webkit-background-clip: text; background-clip: text;
+  color: transparent; -webkit-text-fill-color: transparent;
+}
