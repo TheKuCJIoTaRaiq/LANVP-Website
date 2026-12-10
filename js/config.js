@@ -50,13 +50,72 @@ window.LANVP_CONFIG = {
   // leader: "" — лидер неизвестен (покажется меняющаяся надпись).
   relations: {
     allies: [
-      { id: "avalon", tags: "AVA / AVALON", name: "AVALON", leader: "@To_mor1", skins: [] },
-      { id: "sot", tags: "SOT", name: "SWORD OF THERMIS", leader: "@Polly_0079", skins: [] },
-      { id: "kor", tags: "KOR", name: "KING OF REQUEIM", leader: "", skins: [] },
-      { id: "bellanity", tags: "BNTY / BELLANITY", name: "BELLANITY", leader: "", skins: [] },
-      { id: "ter", tags: "TER", name: "Tarnished Empire Rising", leader: "@UlymerTG", skins: [] },
-      { id: "rmpt", tags: "RMPT", name: "REIGN OF MIGHTY PHOENIX TAMOLARS", leader: "", skins: [] },
-      { id: "yakuza", tags: "YAKZ", name: "YAKUZA", leader: "", skins: [] },
+      { id: "avalon", tags: "AVA / AVALON", name: "AVALON", leader: "@To_mor1",
+        // фон: основной тёмный #111216 + тёмные тона (#15161a, #191c23), акценты: #323441, #000153, #0b1865, #2323b8, светлый: #fffefc
+        theme: ["#111216", "#15161a", "#191c23", "#323441", "#000153", "#0b1865", "#2323b8", "#fffefc", "#2323b8", "#2323b8"],
+        nameColor: ["#2323b8", "#fffefc"],
+        skins: [
+          { name: "AVA — Galtekron", file: "assets/skins/ava1.png" },
+          { name: "AVA — Magnacetus", file: "assets/skins/ava2.png" },
+          { name: "AVA — Morthorax", file: "assets/skins/ava3.png" }
+        ] },
+      { id: "sot", tags: "SOT", name: "SWORD OF THERMIS", leader: "@Polly_0079",
+        // фон: глубокий тёмно-зелёный / тёмный янтарь (#0f2419, #2e4a28, #391903), акценты: #2c561a, #6a2d08, #a45314, #fe8405, свечение и светлые: #fcd402, #fcfd5a, #fdfba8
+        theme: ["#0f2419", "#2e4a28", "#391903", "#2c561a", "#6a2d08", "#a45314", "#fe8405", "#fdfba8", "#fcd402", "#fcfd5a"],
+        nameColor: ["#fe8405", "#fcfd5a"],
+        skins: [
+          { name: "SOT — Sang Toare", file: "assets/skins/sot1.jpg" },
+          { name: "SOT — Okiamano", file: "assets/skins/sot2.jpg" },
+          { name: "SOT — Oxytalis", file: "assets/skins/sot3.jpg" }
+        ] },
+      { id: "kor", tags: "KOR", name: "KING OF REQUEIM", leader: "",
+        // фон: глубокий тёмно-фиолетовый / почти чёрный (#12091d, #1e0f30, #2b1642), акценты: #4b2478, #7332b8, #9c47e8, свечение и светлые: #b86bff, #dfb8ff
+        theme: ["#12091d", "#1e0f30", "#2b1642", "#4b2478", "#7332b8", "#9c47e8", "#b86bff", "#dfb8ff", "#b86bff", "#9c47e8"],
+        nameColor: ["#b86bff", "#dfb8ff"],
+        skins: [
+          { name: "KOR — Venuella", file: "assets/skins/kor1.jpg" },
+          { name: "KOR — Feral Korathos", file: "assets/skins/kor2.jpg" },
+          { name: "KOR — Boreal Warden", file: "assets/skins/kor3.jpg" }
+        ] },
+      { id: "bellanity", tags: "BNTY / BELLANITY", name: "BELLANITY", leader: "",
+        // фон: глубокий угольно-чёрный и тёмный дымчато-серый (#09090b, #141418, #1f1e26), акценты и детали: #3d3b4a, #5c576e, #7d7491, лавандово-серый и светлый: #a89bb8, #cfc4dc
+        theme: ["#09090b", "#141418", "#1f1e26", "#3d3b4a", "#5c576e", "#7d7491", "#a89bb8", "#cfc4dc", "#a89bb8", "#7d7491"],
+        nameColor: ["#a89bb8", "#cfc4dc"],
+        skins: [
+          { name: "BNTY — Korathos", file: "assets/skins/bnty1.png" },
+          { name: "BNTY — Valkyrie", file: "assets/skins/bnty2.png" },
+          { name: "BNTY — Novus Warden", file: "assets/skins/bnty3.png" },
+          { name: "BNTY — Eigion Warden", file: "assets/skins/bnty4.png" }
+        ] },
+      { id: "ter", tags: "TER", name: "Tarnished Empire Rising", leader: "@UlymerTG",
+        // фон: глубокий тёмно-бордовый / дымчато-угольный (#140908, #260d0a, #3d120c), акценты: #6e1810, #a62614, #d96b18, золотистый и светлый: #f2b729, #fff7e6
+        theme: ["#140908", "#260d0a", "#3d120c", "#6e1810", "#a62614", "#d96b18", "#f2b729", "#fff7e6", "#d96b18", "#f2b729"],
+        nameColor: ["#d96b18", "#f2b729"],
+        skins: [
+          { name: "TER — Venuella", file: "assets/skins/ter1.jpg" },
+          { name: "TER — Kendyll", file: "assets/skins/ter2.jpg" },
+          { name: "TER — Banishi", file: "assets/skins/ter3.jpg" },
+          { name: "TER — Vaumora", file: "assets/skins/ter4.jpg" }
+        ] },
+      { id: "rmpt", tags: "RMPT", name: "REIGN OF MIGHTY PHOENIX TAMOLARS", leader: "",
+        // фон: глубокий тёмно-изумрудный и лесной (#071712, #0d261d, #143628), акценты: #1f5c43, #288a62, #38c488, мятный и светлый: #6ef2b4, #c8ffe4
+        theme: ["#071712", "#0d261d", "#143628", "#1f5c43", "#288a62", "#38c488", "#6ef2b4", "#c8ffe4", "#38c488", "#6ef2b4"],
+        nameColor: ["#38c488", "#6ef2b4"],
+        skins: [
+          { name: "RMPT — Korathos", file: "assets/skins/rmpt1.jpg" },
+          { name: "RMPT — Geortharoc", file: "assets/skins/rmpt2.jpg" },
+          { name: "RMPT — Abyssal Geortharoc", file: "assets/skins/rmpt3.jpg" },
+          { name: "RMPT — Kavouradis", file: "assets/skins/rmpt4.jpg" }
+        ] },
+      { id: "yakuza", tags: "YAKZ", name: "YAKUZA", leader: "",
+        // фон: глубокий ночной синий / тёмный индиго (#070d1f, #0d1a3a, #152b5c), акценты: #1d4ed8, #2563eb, #2979ff, ярко-голубой и ледяной светлый: #4da6ff, #bae6fd
+        theme: ["#070d1f", "#0d1a3a", "#152b5c", "#1d4ed8", "#2563eb", "#2979ff", "#4da6ff", "#bae6fd", "#2979ff", "#4da6ff"],
+        nameColor: ["#2979ff", "#bae6fd"],
+        skins: [
+          { name: "YAKZ — Venuella", file: "assets/skins/yakz1.jpg" },
+          { name: "YAKZ — Korathos", file: "assets/skins/yakz2.jpg" },
+          { name: "YAKZ — Valkyrie", file: "assets/skins/yakz3.jpg" }
+        ] },
       { id: "ruina", tags: "RUINA / RUIN / RNA / RUiNA / ruina", name: "RUINA", leader: "@EmmMyauso", skins: [] },
       { id: "brd", tags: "BRD", name: "BIRDS ROYAL DAWN", leader: "", skins: [] }
     ],
@@ -73,6 +132,7 @@ window.LANVP_CONFIG = {
         theme: ["#26192c", "#3c0a2f", "#4d2a50", "#6f3c5c", "#cd6983", "#e183a0", "#eb99b5", "#e9c5c8", "#e854a8", "#e1a4b6"],
         nameColor: ["#e183a0", "#e9c5c8"],
         skins: [
+          { name: "GIOWr — Skins", file: "assets/skins/giowr.png" },
           { name: "GIOWr — Sigmatox", file: "assets/skins/giowr1.jpg" },
           { name: "GIOWr — Xenolif", file: "assets/skins/giowr2.jpg" },
           { name: "GIOWr — Valkyrie", file: "assets/skins/giowr3.jpg" },
