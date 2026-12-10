@@ -614,3 +614,38 @@ button.rel-item.clan.themed.named b {
   -webkit-background-clip: text; background-clip: text;
   color: transparent; -webkit-text-fill-color: transparent;
 }
+
+
+/* ---------- Окно: без полосы прокрутки (она дёргала окно при анимации) ---------- */
+.win-body { scrollbar-width: none; -ms-overflow-style: none; }
+.win-body::-webkit-scrollbar { display: none; width: 0; height: 0; }
+
+/* ---------- Миниатюры скинов — по центру ---------- */
+.skin-thumbs { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; }
+.skin-thumbs button { width: calc((100% - 5 * .5rem) / 6); }
+.skin-thumbs.g { gap: .4rem; }
+.skin-thumbs.g button { width: calc((100% - 8 * .4rem) / 9); }
+@media (max-width: 800px) {
+  .skin-thumbs button { width: calc((100% - 2 * .5rem) / 3); }
+  .skin-thumbs.g button { width: calc((100% - 4 * .4rem) / 5); }
+}
+
+/* ---------- Рамка артов: фиксированная сцена + плавная рамка, как на главном экране ---------- */
+.skin-view.fit {
+  width: 100%; height: 42vh; margin: 0; border: 0; border-radius: 0; overflow: visible; background: none;
+  aspect-ratio: auto; display: grid; place-items: center;
+}
+.art-frame {
+  position: relative; box-sizing: border-box; width: 60%; aspect-ratio: 16 / 9; max-width: 100%; max-height: 100%;
+  border-radius: 16px; overflow: hidden; border: 1px solid rgba(255, 255, 255, .5); background: #000;
+  opacity: 0; transition: opacity .4s ease;
+}
+.art-frame.sized { opacity: 1; aspect-ratio: auto; }
+.art-frame.ready { transition: opacity .4s ease, width .7s cubic-bezier(.65, 0, .35, 1), height .7s cubic-bezier(.65, 0, .35, 1); }
+.skin-view.fit .art-frame img {
+  position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; object-fit: cover;
+  opacity: 0; animation: none; transform: none; transition: opacity .7s ease;
+}
+.skin-view.fit .art-frame img.on { opacity: 1; }
+.window.themed .art-frame { border-color: var(--t9, var(--t5)); }
+@media (max-width: 800px) { .skin-view.fit { height: 36vh; } }

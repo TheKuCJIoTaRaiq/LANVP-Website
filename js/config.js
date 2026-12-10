@@ -61,34 +61,88 @@ window.LANVP_CONFIG = {
       { id: "brd", tags: "BRD", name: "BIRDS ROYAL DAWN", leader: "", skins: [] }
     ],
     neutrals: [
-      { id: "cop", tags: "COP", name: "Constellation of Predators", leader: "@NoobBurmalda", skins: [] },
-      { id: "giowr", tags: "GIOWr / 1GIOWr1", name: "The gluttony of withered roses", leader: "@Ma33ilLA", skins: [] },
-      { id: "spla", tags: "SpLa", name: "Spellbinding Lavender", leader: "@M1ntXXX", skins: [] },
-      { id: "acmoon", tags: "AcMOON", name: "Artic Moon", leader: "@crimless", skins: [] },
-      { id: "varu", tags: "VARU", name: "The Emerald Dominion of Pikvaru", leader: "@liwkik", skins: [] },
-      { id: "dfl", tags: "DFL", name: "Double Fedora Lovers", leader: "@mrYarii", skins: [] },
-      { id: "rsp", tags: "RSP", name: "Rising Star Paradise", leader: "@Duper_Ars", skins: [] },
-      { id: "ifu", tags: "IFu", name: "Illusion du Firmament Uni", leader: "@Avienn_3fps", skins: [] }
+      { id: "cop", tags: "COP", name: "Constellation of Predators", leader: "@NoobBurmalda",
+        theme: ["#04070e", "#0d182c", "#19253b", "#2b374f", "#4a63a6", "#5374c1", "#88aee9", "#b6dbfd", "#97beeb", "#f4f7f1"],
+        nameColor: ["#88aee9", "#dacbe9"],
+        skins: [
+          { name: "COP — Admin skin", file: "assets/skins/cop1.jpg" },
+          { name: "COP — Member skin", file: "assets/skins/cop2.jpg" },
+          { name: "COP — Skins", file: "assets/skins/cop3.jpg" }
+        ] },
+      { id: "giowr", tags: "GIOWr / 1GIOWr1", name: "The gluttony of withered roses", leader: "@Ma33ilLA",
+        theme: ["#26192c", "#3c0a2f", "#4d2a50", "#6f3c5c", "#cd6983", "#e183a0", "#eb99b5", "#e9c5c8", "#e854a8", "#e1a4b6"],
+        nameColor: ["#e183a0", "#e9c5c8"],
+        skins: [
+          { name: "GIOWr — Sigmatox", file: "assets/skins/giowr1.jpg" },
+          { name: "GIOWr — Xenolif", file: "assets/skins/giowr2.jpg" },
+          { name: "GIOWr — Valkyrie", file: "assets/skins/giowr3.jpg" },
+          { name: "GIOWr — Isolun", file: "assets/skins/giowr4.jpg" },
+          { name: "GIOWr — Heiboktoruk", file: "assets/skins/giowr5.jpg" }
+        ] },
+      { id: "spla", tags: "SpLa", name: "Spellbinding Lavender", leader: "@M1ntXXX",
+        // фон: глубокий тёмно-фиолетовый / почти чёрный (#342150, #16183f, #090a1f), акценты: #0b215d, #1a396f, #254893, #4f377d, светлые / обводка: #3470b0, #928aad
+        theme: ["#342150", "#16183f", "#090a1f", "#0b215d", "#1a396f", "#254893", "#4f377d", "#928aad", "#3470b0", "#3470b0"],
+        nameColor: ["#928aad", "#3470b0"],
+        skins: [
+          { name: "SpLa — Nolumoth", file: "assets/skins/spla1.jpg" }
+        ] },
+      { id: "acmoon", tags: "AcMOON", name: "Artic Moon", leader: "@crimless",
+        // палитра: фон ×3 (градиент: беловатый → серо-фиолетовый → чёрный), акценты ×3 (серо-фиолетовый, дымчатый, серо-голубой), светлые ×2 (ледяной голубой, белёсый), 9-й — серый (свечение, наведение), 10-й — рамка арта
+        theme: ["#cfd8e7", "#5c5c78", "#0b0b0d", "#747385", "#989aa6", "#42425a", "#42425a", "#747385", "#b1b1b9", "#bfcacc"],
+        skins: [
+          { name: "AcMOON — Galiryn", file: "assets/skins/acmoon1.jpg" },
+          { name: "AcMOON — Angelic Warden", file: "assets/skins/acmoon2.jpg" }
+        ] },
+      { id: "varu", tags: "VARU", name: "The Emerald Dominion of Pikvaru", leader: "@liwkik",
+        // палитра: фон ×3 (градиент: тёмно-зелёный → зелёный → синий, как на скинах), акценты ×3 (зелёные), светлые ×2 (лаймовый, мятный), 9-й — яркий зелёный (свечение, наведение), 10-й — синий (рамка арта)
+        theme: ["#09221c", "#123f26", "#00037f", "#177c15", "#219b17", "#46a814", "#6ed129", "#bee9be", "#40cc24", "#0504b0"],
+        nameColor: ["#bee9be", "#6ed129"],
+        skins: [
+          { name: "VARU — Korathos", file: "assets/skins/varu1.jpg" },
+          { name: "VARU — Angelic Warden", file: "assets/skins/varu2.jpg" },
+          { name: "VARU — Novus Warden", file: "assets/skins/varu3.jpg" },
+          { name: "VARU — Galtekron", file: "assets/skins/varu4.jpg" }
+        ] },
+      { id: "dfl", tags: "DFL", name: "Double Fedora Lovers", leader: "@mrYarii",
+        // палитра: фон ×3 (градиент: тёмное золото → серо-синий → почти чёрный), акценты ×3 (золотые), светлые ×2 (светлое золото), 9-й — золото (свечение, наведение), 10-й — медь (рамка арта)
+        theme: ["#634516", "#353d4a", "#121315", "#b17a1f", "#ddad29", "#ddad29", "#e3ce65", "#e3ce65", "#ddad29", "#b17a1f"],
+        skins: [
+          { name: "DFL — Korathos", file: "assets/skins/dfl1.jpg" },
+          { name: "DFL — Aeries", file: "assets/skins/dfl2.jpg" }
+        ] },
+      { id: "rsp", tags: "RSP", name: "Rising Star Paradise", leader: "@Duper_Ars",
+        // фон: глубокий тёмно-фиолетовый / чёрный (#631046, #360aba, #04070e), акценты: #2408a2, #4e0dc1, #4e42aa, #8220ca, #a31176, светлые / обводка: #87abf3, #d2fafc
+        theme: ["#631046", "#360aba", "#04070e", "#2408a2", "#4e0dc1", "#4e42aa", "#8220ca", "#a31176", "#87abf3", "#d2fafc"],
+        nameColor: ["#87abf3", "#d2fafc"],
+        skins: [
+          { name: "RSP — Turrim, Coniferon, Feral Korathos, Boreal Warden", file: "assets/skins/rsp1.jpg" }
+        ] },
+      { id: "ifu", tags: "IFu", name: "Illusion du Firmament Uni", leader: "@Avienn_3fps",
+        theme: ["#4d1931", "#742644", "#9d2745", "#ad1911", "#c43a13", "#e0541a", "#e6b744", "#efebea", "#e55a1a", "#67c5e1"],
+        nameColor: ["#e0541a", "#e6b744"],
+        skins: [
+          { name: "IFu — Vorpalus", file: "assets/skins/ifu1.jpg" },
+          { name: "IFu — Eigion Warden", file: "assets/skins/ifu2.jpg" },
+          { name: "IFu — Zarrax", file: "assets/skins/ifu3.jpg" }
+        ] },
     ],
     enemies: [
       { id: "wef", tags: "WEF / IWEFI", name: "WYWERNS OF THE ETERNAL FOREST", note: "Доживают последние дни. Распад близок.",
-        // палитра вкладки (тёмный → светлый): фон ×3, акценты ×3, светлый ×2
         theme: ["#17302a", "#183a30", "#185a42", "#1a705a", "#1d8169", "#54b58c", "#8ee3bf", "#daceb9"],
+        nameColor: ["#54b58c", "#8ee3bf"],
         skins: [
           { name: "WEF — Official member", file: "assets/skins/wef1.jpg" },
           { name: "IWEFI — Probation member", file: "assets/skins/wef2.jpg" }
         ] },
       { id: "triad", tags: "TRIAD", name: "TRIAD OF THE PHOENIXES", note: "Более не хотят сражаться, ищут мира.",
-        // палитра вкладки: 8 цветов как у WEF + необязательный 9-й (яркий синий для свечения и наведения)
         theme: ["#121131", "#141266", "#0f1585", "#0f1fbb", "#282ac2", "#1653c6", "#2794e5", "#b6c2ba", "#1978e9"],
-        nameColor: "#ffffff",                       // цвет названия: один цвет или два (градиент слева направо)
+        nameColor: ["#2794e5", "#b6c2ba"],
         skins: [
           { name: "TRIAD — Venuella", file: "assets/skins/triad1.jpg" },
           { name: "TRIAD — Novus", file: "assets/skins/triad2.jpg" },
           { name: "TRIAD — Boreal", file: "assets/skins/triad3.jpg" }
         ] },
       { id: "sclk", tags: "SCLK", name: "The Festive City of Silence", note: "Доживают последние дни, прячась от нас.",
-        // палитра: 8 основных + необязательные 9-й и 10-й (hover/свечение и приглушённый тон)
         theme: ["#0c0f10", "#101e2b", "#102a41", "#0f3655", "#0d3d5d", "#0e9691", "#4ad7c9", "#b0afa5", "#0e5176", "#516570"],
         nameColor: ["#53d5d3", "#a9c5a8"],
         skins: [
@@ -105,8 +159,23 @@ window.LANVP_CONFIG = {
           { name: "EXILE — Coniferon", file: "assets/skins/exile3.jpg" },
           { name: "EXILE — Lucensia", file: "assets/skins/exile4.jpg" }
         ] },
-      { id: "prax", tags: "PRAX", name: "PRAEXIS", note: "Слабоваты, иногда можем сражаться на одной стороне.", skins: [] },
-      { id: "drim", tags: "DRIM", name: "THE DREAMLESS IMPERIUM", note: "Решили предать нас, и теперь поплатятся.", skins: [] }
+      { id: "prax", tags: "PRAX", name: "PRAEXIS", note: "Слабоваты, иногда можем сражаться на одной стороне.",
+        theme: ["#191c23", "#251b4a", "#3e2696", "#3b2db4", "#543bc0", "#543bc0", "#e9e4dc", "#e9e4dc", "#0c05d2", "#543bc0"],
+        nameColor: ["#543bc0", "#e9e4dc"],
+        skins: [
+          { name: "PRAX — Venuella", file: "assets/skins/prax1.jpg" },
+          { name: "PRAX — Feral Korathos", file: "assets/skins/prax2.jpg" },
+          { name: "PRAX — Boreal Warden", file: "assets/skins/prax3.jpg" }
+        ] },
+      { id: "drim", tags: "DRIM", name: "THE DREAMLESS IMPERIUM", note: "Решили предать нас, и теперь поплатятся.",
+        // палитра: фон ×3 (чёрный → тёмно-синий → намёк бордо), акценты ×3 (синий, серо-синий, красный), светлые ×2 (голубой, белый), 9-й — синий (свечение, наведение), 10-й — рамка арта
+        theme: ["#040406", "#090b14", "#5a0e23", "#225ee0", "#637b9d", "#c10839", "#8eb8d9", "#f7feff", "#225ee0", "#637b9d"],
+        nameColor: "#f7feff",
+        skins: [
+          { name: "DRIM — Feral Korathos", file: "assets/skins/drim1.jpg" },
+          { name: "DRIM — Valkyrie", file: "assets/skins/drim2.jpg" },
+          { name: "DRIM — Geortharoc", file: "assets/skins/drim3.jpg" }
+        ] }
     ]
   },
 

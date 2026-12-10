@@ -147,45 +147,58 @@
   var SHOW = (C.showcase && C.showcase.length) ? C.showcase : C.skins.map(function (s) { return { name: s.name, file: s.file }; });
 
   function skinsHtml(list, gallery) {
-    return '<div class="skin-view' + (gallery ? ' fit' : '') + '"><img id="skin-big" alt=""></div>' +
+    return (gallery ? '<div class="skin-view fit"><div class="art-frame"><img id="skin-big" class="on" alt=""><img alt=""></div></div>'
+                    : '<div class="skin-view"><img id="skin-big" alt=""></div>') +
       '<div class="skin-name" id="skin-name"></div>' +
       '<div class="skin-thumbs' + (gallery ? ' g' : '') + '">' + list.map(function (s, i) {
         return '<button data-i="' + i + '" aria-label="' + esc(s.name) + '"><img src="' + esc(s.file) + '" alt=""></button>';
       }).join("") + "</div>";
   }
 
-  // плавное изменение высоты окна и рамки арта (как в разделах Союзы/Нейтралы/Враги)
-  function morphHeight(change, view) {
-    var w = $(".window");
-    if (!w) { change(); return; }
-    clearTimeout(w._mh);                                      // быстрые клики: прерываем прошлую анимацию, берём текущий размер
-    var h0 = w.offsetHeight, vw0 = 0, vh0 = 0;
-    if (view) { vw0 = view.offsetWidth; vh0 = view.offsetHeight; view.classList.remove("morph"); view.style.transition = "none"; view.style.width = ""; view.style.height = ""; }
-    w.style.transition = "none"; w.style.height = h0 + "px";
-    change();
-    w.style.height = "auto";
-    var h1 = w.offsetHeight, vw1 = 0, vh1 = 0;
-    if (view) { vw1 = view.offsetWidth; vh1 = view.offsetHeight; if (vw0 < 40 || vh0 < 40 || vw1 < 40 || vh1 < 40) view = null; }   // защита от нулевых размеров
-    w.style.height = h0 + "px";
-    if (view) { view.classList.add("morph"); view.style.width = vw0 + "px"; view.style.height = vh0 + "px"; }
-    w.offsetHeight;
-    var ease = "cubic-bezier(.65, 0, .35, 1)";
-    w.style.transition = "height .55s " + ease;
-    w.style.height = h1 + "px";
-    if (view) {
-      view.style.transition = "width .55s " + ease + ", height .55s " + ease;
-      view.style.width = vw1 + "px"; view.style.height = vh1 + "px";
-    }
-    clearTimeout(w._mh);
-    w._mh = setTimeout(function () {
-      w.style.height = ""; w.style.transition = "";
-      if (view) { view.style.width = ""; view.style.height = ""; view.style.transition = ""; view.classList.remove("morph"); }
-    }, 620);
+  // Рамка артов (как на главном экране): сцена фиксированной высоты, рамка внутри плавно подстраивается под пропорции арта,
+  // а картинки перетекают друг в друга. Окно при этом не меняет размер — ничего не дёргается.
+  function bindFitSkins(list, start) {
+    var frame = $(".art-frame"), stage = frame.parentNode, imgs = $$("img", frame), name = $("#skin-name");
+    var front = 0, token = 0, ar = 16 / 9, first = true;
+    var place = function () {
+      var mw = stage.clientWidth, mh = stage.clientHeight, w = mw, h = mw / ar;
+      if (h > mh) { h = mh; w = mh * ar; }
+      frame.style.width = Math.round(w) + "px"; frame.style.height = Math.round(h) + "px";
+    };
+    var label = function (s) { return s.name + (s.note ? " — " + s.note : ""); };
+    var show = function (i) {
+      var s = list[i], t = ++token;
+      $$(".skin-thumbs button").forEach(function (b) { b.classList.toggle("on", +b.dataset.i === i); });
+      if (!first) name.classList.add("out");
+      var im = new Image();
+      im.onload = im.onerror = function () {
+        if (t !== token) return;
+        if (im.naturalWidth) ar = im.naturalWidth / im.naturalHeight;
+        var next = first ? 0 : 1 - front;
+        imgs[next].src = s.file; imgs[next].alt = s.name;
+        place();
+        if (first) {
+          first = false; name.textContent = label(s);
+          frame.classList.add("sized");
+          requestAnimationFrame(function () { requestAnimationFrame(function () { frame.classList.add("ready"); }); });
+          return;
+        }
+        imgs[next].classList.add("on"); imgs[front].classList.remove("on"); front = next;
+        setTimeout(function () { if (t === token) { name.textContent = label(s); name.classList.remove("out"); } }, 220);
+      };
+      im.src = s.file;
+    };
+    $$(".skin-thumbs button").forEach(function (b) {
+      b.addEventListener("click", function () { sfx.click(); show(+b.dataset.i); });
+    });
+    addEventListener("resize", place);
+    setTimeout(place, 700);                                   // окно закончило менять ширину — пересчитать рамку
+    show(start || 0);
   }
 
   function bindSkins(list, start) {
+    if ($(".skin-view.fit")) { bindFitSkins(list, start); return; }
     var big = $("#skin-big"), name = $("#skin-name"), token = 0, first = true;
-    var fit = big.parentNode.classList.contains("fit");
     var show = function (i) {
       var s = list[i], t = ++token;
       $$(".skin-thumbs button").forEach(function (b) { b.classList.toggle("on", +b.dataset.i === i); });
@@ -197,8 +210,7 @@
         var im = new Image();
         im.onload = im.onerror = function () {
           if (t !== token) return;
-          var apply = function () { name.textContent = label; big.src = s.file; big.alt = s.name; };
-          if (fit) morphHeight(apply, big.parentNode); else apply();
+          name.textContent = label; big.src = s.file; big.alt = s.name;
           big.offsetWidth;                                       // новый арт проявляется, когда догрузится
           big.classList.remove("out"); name.classList.remove("out");
         };
@@ -263,7 +275,8 @@
         ? '<div class="clan-note">' + esc(c.note) + "</div></div>"          // у врагов вместо лидера — комментарий
         : '<div class="clan-leader">Лидер: ' + leaderHtml(c) + "</div></div>") +
       (sk.length
-        ? '<div class="skin-view fit"><img id="skin-big" alt=""><button class="nav prev" aria-label="Назад">‹</button><button class="nav next" aria-label="Вперёд">›</button></div>' +
+        ? '<div class="skin-view fit"><div class="art-frame"><img id="skin-big" class="on" alt=""><img alt="">' +
+          '<button class="nav prev" aria-label="Назад">‹</button><button class="nav next" aria-label="Вперёд">›</button></div></div>' +
           '<div class="skin-name" id="skin-name"></div>' +
           '<div class="skin-thumbs g">' + sk.map(function (s, i) {
             return '<button data-i="' + i + '" aria-label="' + esc(s.name) + '"><img src="' + esc(s.file) + '" alt=""></button>';
