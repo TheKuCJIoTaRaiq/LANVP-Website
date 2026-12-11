@@ -356,9 +356,10 @@
   function skinsHtml(list, gallery) {
     return (gallery ? '<div class="skin-view fit"><div class="art-frame"><img id="skin-big" class="on" alt=""><img alt=""></div></div>'
                     : '<div class="skin-view"><img id="skin-big" alt=""></div>') +
-      '<div class="skin-name" id="skin-name"></div>' +
+      (gallery ? '' : '<div class="skin-name" id="skin-name"></div>') +
       '<div class="skin-thumbs' + (gallery ? ' g' : '') + '">' + list.map(function (s, i) {
-        return '<button data-i="' + i + '" aria-label="' + esc(s.name) + '"><img src="' + esc(s.file) + '" alt=""></button>';
+        var lbl = s.name || "";
+        return '<button data-i="' + i + '"' + (lbl ? ' aria-label="' + esc(lbl) + '"' : '') + '><img src="' + esc(s.file) + '" alt=""></button>';
       }).join("") + "</div>";
   }
 
@@ -372,26 +373,27 @@
       if (h > mh) { h = mh; w = mh * ar; }
       frame.style.width = Math.round(w) + "px"; frame.style.height = Math.round(h) + "px";
     };
-    var label = function (s) { return s.name + (s.note ? " — " + s.note : ""); };
+    var label = function (s) { return s.name ? (s.name + (s.note ? " — " + s.note : "")) : ""; };
     var show = function (i) {
       var s = list[i], t = ++token;
       $$(".skin-thumbs button").forEach(function (b) { b.classList.toggle("on", +b.dataset.i === i); });
-      if (!first) name.classList.add("out");
+      if (!first && name) name.classList.add("out");
       var im = new Image();
       im.onload = im.onerror = function () {
         if (t !== token) return;
         if (im.naturalWidth) ar = im.naturalWidth / im.naturalHeight;
         var next = first ? 0 : 1 - front;
-        imgs[next].src = s.file; imgs[next].alt = s.name;
+        imgs[next].src = s.file; imgs[next].alt = s.name || "";
         place();
         if (first) {
-          first = false; name.textContent = label(s);
+          first = false;
+          if (name) name.textContent = label(s);
           frame.classList.add("sized");
           requestAnimationFrame(function () { requestAnimationFrame(function () { frame.classList.add("ready"); }); });
           return;
         }
         imgs[next].classList.add("on"); imgs[front].classList.remove("on"); front = next;
-        setTimeout(function () { if (t === token) { name.textContent = label(s); name.classList.remove("out"); } }, 220);
+        setTimeout(function () { if (t === token && name) { name.textContent = label(s); name.classList.remove("out"); } }, 220);
       };
       im.src = s.file;
     };
@@ -409,17 +411,17 @@
     var show = function (i) {
       var s = list[i], t = ++token;
       $$(".skin-thumbs button").forEach(function (b) { b.classList.toggle("on", +b.dataset.i === i); });
-      var label = s.name + (s.note ? " — " + s.note : "");
-      if (first) { first = false; name.textContent = label; big.src = s.file; big.alt = s.name; return; }
-      big.classList.add("out"); name.classList.add("out");     // старый арт и подпись плавно гаснут
+      var lbl = s.name ? (s.name + (s.note ? " — " + s.note : "")) : "";
+      if (first) { first = false; if (name) name.textContent = lbl; big.src = s.file; big.alt = s.name || ""; return; }
+      big.classList.add("out"); if (name) name.classList.add("out");     // старый арт и подпись плавно гаснут
       setTimeout(function () {
         if (t !== token) return;
         var im = new Image();
         im.onload = im.onerror = function () {
           if (t !== token) return;
-          name.textContent = label; big.src = s.file; big.alt = s.name;
+          if (name) name.textContent = lbl; big.src = s.file; big.alt = s.name || "";
           big.offsetWidth;                                       // новый арт проявляется, когда догрузится
-          big.classList.remove("out"); name.classList.remove("out");
+          big.classList.remove("out"); if (name) name.classList.remove("out");
         };
         im.src = s.file;
       }, 200);
@@ -597,9 +599,98 @@
   });
 
 
+  function stopJoinVideo() {
+    var v = $("#join-video", body);
+    if (v) {
+      try { v.pause(); v.removeAttribute("src"); v.load(); } catch (e) {}
+    }
+  }
+
+  var closeVideoTimer = 0;
+
+  function renderJoinLinksWindow(btn) {
+    var wTitles = I18N[lang].win;
+    var wrap = $(".join-video-wrap", body);
+    var switchContent = function () {
+      stopJoinVideo();
+      overlay.classList.remove("video-mode", "wide", "small");
+      title.textContent = wTitles.join;
+      body.innerHTML = joinHtml();
+      $$(".join > *", body).forEach(function (el, i) {
+        el.classList.add("reveal"); el.style.setProperty("--i", Math.min(i, 10));
+      });
+      if (btn) lastBtn = btn;
+    };
+    if (wrap && overlay.classList.contains("open")) {
+      wrap.classList.add("fade-out");
+      setTimeout(switchContent, 340);
+    } else {
+      switchContent();
+    }
+  }
+
+  function showJoinIntro(btn) {
+    var wTitles = I18N[lang].win;
+    var jv = C.joinVideo || {};
+    var sources = [
+      jv.file || "assets/video/video1.mp4",
+      jv.fallback || "assets/gallery/video1.mp4",
+      "assets/video/video1.webm",
+      "assets/gallery/video1.webm"
+    ].filter(Boolean);
+
+    overlay.classList.remove("wide", "small");
+    overlay.classList.add("video-mode");
+    title.textContent = wTitles.join;
+    body.innerHTML =
+      '<div class="join-video-wrap">' +
+        '<video id="join-video" playsinline autoplay controls preload="auto"></video>' +
+        '<button type="button" class="btn join-skip" id="join-skip">' + esc(lang === "en" ? "Skip" : "Пропустить") + '</button>' +
+      '</div>';
+
+    var wrap = $(".join-video-wrap", body);
+    var vid = $("#join-video", body);
+    var skipBtn = $("#join-skip", body);
+    var finished = false;
+    var srcIdx = 0;
+
+    var goLinks = function () {
+      if (finished) return;
+      finished = true;
+      renderJoinLinksWindow(btn);
+    };
+
+    var tryNextSource = function () {
+      if (finished) return;
+      if (srcIdx >= sources.length) {
+        goLinks();
+        return;
+      }
+      var nextUrl = sources[srcIdx++];
+      vid.src = nextUrl;
+      vid.load();
+      var p = vid.play();
+      if (p && p.catch) p.catch(function () {});
+    };
+
+    vid.addEventListener("loadeddata", function () {
+      if (wrap) wrap.classList.add("ready");
+    });
+    vid.addEventListener("ended", goLinks);
+    vid.addEventListener("error", tryNextSource);
+    skipBtn.addEventListener("click", function () { sfx.click(); goLinks(); });
+    requestAnimationFrame(function () {
+      if (wrap) wrap.classList.add("ready");
+    });
+    tryNextSource();
+  }
+
   function openWin(key, btn, start) {
     lastBtn = btn || null;
     sfx.open();
+    clearTimeout(closeVideoTimer);
+    stopJoinVideo();
+    overlay.classList.remove("video-mode");
     clearTimeout(winTimer); clanSwap++; winEl.style.height = ""; winEl.style.transition = ""; body.classList.remove("swap");
     overlay.classList.toggle("wide", key === "skins" || key === "gallery" || !!CLAN_KEYS[key]);
     body._arrows = null; stopTick(); applyTheme(null);
@@ -610,11 +701,13 @@
     else if (key === "leaders") { title.textContent = wTitles.leaders; body.innerHTML = leadersHtml(); }
     else if (key === "author") { title.textContent = wTitles.author; body.innerHTML = authorHtml(); }
     else if (CLAN_KEYS[key]) { clanKey = key; showAllies(true); }
-    else if (key === "join") { title.textContent = wTitles.join; body.innerHTML = joinHtml(); }
+    else if (key === "join") { showJoinIntro(btn); }
     else { title.textContent = wTitles[key] || relTitles[key]; body.innerHTML = relationsHtml(key); }
-    $$(".rel-item, .clan-head, .leader, .contact, .empty, .skin-view, .skin-name, .skin-thumbs button, .join > *", body).forEach(function (el, i) {
-      el.classList.add("reveal"); el.style.setProperty("--i", Math.min(i, 10));
-    });
+    if (key !== "join") {
+      $$(".rel-item, .clan-head, .leader, .contact, .empty, .skin-view, .skin-name, .skin-thumbs button, .join > *", body).forEach(function (el, i) {
+        el.classList.add("reveal"); el.style.setProperty("--i", Math.min(i, 10));
+      });
+    }
     overlay.classList.add("open");
     overlay.setAttribute("aria-hidden", "false");
     $("#win-close").focus({ preventScroll: true });
@@ -623,8 +716,23 @@
   function closeWin() {
     if (!overlay.classList.contains("open")) return;
     sfx.close();
+    var isVideo = overlay.classList.contains("video-mode");
     overlay.classList.remove("open");
-    setTimeout(function () { if (!overlay.classList.contains("open")) stopTick(); }, 400);
+    clearTimeout(closeVideoTimer);
+    if (isVideo) {
+      var v = $("#join-video", body);
+      if (v) { try { v.pause(); } catch (e) {} }
+      closeVideoTimer = setTimeout(function () {
+        if (!overlay.classList.contains("open")) {
+          stopJoinVideo();
+          overlay.classList.remove("video-mode");
+        }
+      }, 520);
+    } else {
+      stopJoinVideo();
+      overlay.classList.remove("video-mode");
+    }
+    setTimeout(function () { if (!overlay.classList.contains("open")) stopTick(); }, 520);
     overlay.setAttribute("aria-hidden", "true");
     if (lastBtn) lastBtn.focus();
   }

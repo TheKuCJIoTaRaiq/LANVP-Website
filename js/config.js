@@ -116,7 +116,7 @@ window.LANVP_CONFIG = {
           { name: "YAKZ — Korathos", file: "assets/skins/yakz2.jpg" },
           { name: "YAKZ — Valkyrie", file: "assets/skins/yakz3.jpg" }
         ] },
-      { id: "ruina", tags: "RUINA / RAINA", name: "RUINA", leader: "@EmmMyauso",
+      { id: "ruina", tags: "RUINA / RNA", name: "RUINA", leader: "@EmmMyauso",
         // фон: чёрный центр эмблемы + тёмные тона (#09090b, #171416, #281517), акценты: #5c1f1a, #9e2c22, #d4822a, светлые / эмблема: #e5dfd7, #f7f5f0
         theme: ["#09090b", "#171416", "#281517", "#5c1f1a", "#9e2c22", "#d4822a", "#e5dfd7", "#f7f5f0", "#c83728", "#e5dfd7"],
         nameColor: ["#e5dfd7", "#d4822a"],
@@ -264,26 +264,43 @@ window.LANVP_CONFIG = {
   // Витрина на главном экране: арты и фото со сходок, меняются по кругу.
   // Добавь файл в assets/gallery/ и впиши строку { name, file }. Клик по витрине открывает окно «Арты».
   showcase: [
-    { name: "Арт 1", file: "assets/gallery/art1.jpg" },
-    { name: "Арт 2", file: "assets/gallery/art2.jpg" },
-    { name: "Арт 3", file: "assets/gallery/art3.jpg" },
-    { name: "Арт 4", file: "assets/gallery/art4.jpg" },
-    { name: "Арт 5", file: "assets/gallery/art5.jpg" },
-    { name: "Арт 6", file: "assets/gallery/art6.jpg" },
-    { name: "Арт 7", file: "assets/gallery/art7.jpg" },
-    { name: "Арт 8", file: "assets/gallery/art8.jpg" },
-    { name: "Арт 9", file: "assets/gallery/art9.jpg" },
-    { name: "Арт 10", file: "assets/gallery/art10.jpg" },
-    { name: "Арт 11", file: "assets/gallery/art11.jpg" },
-    { name: "Арт 12", file: "assets/gallery/art12.jpg" },
-    { name: "Арт 13", file: "assets/gallery/art13.jpg" },
-    { name: "Арт 14", file: "assets/gallery/art14.jpg" },
-    { name: "Арт 15", file: "assets/gallery/art15.jpg" },
-    { name: "Арт 16", file: "assets/gallery/art16.jpg" },
-    { name: "Арт 17", file: "assets/gallery/art17.jpg" },
-    { name: "Фото 1", file: "assets/gallery/photo1.jpg" },
-    { name: "Фото 2", file: "assets/gallery/photo2.jpg" }
+    { file: "assets/gallery/art1.jpg" },
+    { file: "assets/gallery/art2.jpg" },
+    { file: "assets/gallery/art3.jpg" },
+    { file: "assets/gallery/art4.jpg" },
+    { file: "assets/gallery/art5.jpg" },
+    { file: "assets/gallery/art6.jpg" },
+    { file: "assets/gallery/art7.jpg" },
+    { file: "assets/gallery/art8.jpg" },
+    { file: "assets/gallery/art9.jpg" },
+    { file: "assets/gallery/art10.jpg" },
+    { file: "assets/gallery/art11.jpg" },
+    { file: "assets/gallery/art12.jpg" },
+    { file: "assets/gallery/art13.jpg" },
+    { file: "assets/gallery/art14.jpg" },
+    { file: "assets/gallery/art15.jpg" },
+    { file: "assets/gallery/art16.jpg" },
+    { file: "assets/gallery/art17.jpg" },
+    { file: "assets/gallery/art18.jpg" },
+    { file: "assets/gallery/art19.jpg" },
+    { file: "assets/gallery/art20.jpg" },
+    { file: "assets/gallery/photo1.jpg" },
+    { file: "assets/gallery/photo2.jpg" },
+    { file: "assets/gallery/photo3.jpg" },
+    { file: "assets/gallery/photo4.jpg" },
+    { file: "assets/gallery/photo5.jpg" },
+    { file: "assets/gallery/photo6.jpg" },
+    { file: "assets/gallery/win1.jpg" },
+    { file: "assets/gallery/win2.jpg" },
+    { file: "assets/gallery/win3.jpg" },
+    { file: "assets/gallery/win4.jpg" }
   ],
+
+  // Видео при нажатии на «Вступить» (после окончания открывается окно со ссылками)
+  joinVideo: {
+    file: "assets/video/video1.mp4",
+    fallback: "assets/gallery/video1.mp4"
+  },
 
   // Падающие лепестки на фоне (PNG из assets/petals/<папка>/<префикс>N.png, N от 1 до count).
   // Добавил новые лепестки в папку — увеличь count. weight — как часто выпадает этот вид.
