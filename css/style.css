@@ -232,7 +232,7 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 .menu-btn.primary.caught { animation: wiggle .55s ease; }
 @keyframes wiggle { 0%, 100% { rotate: 0deg; } 20% { rotate: -5deg; } 45% { rotate: 4deg; } 70% { rotate: -2deg; } }
 
-.status { display: flex; align-items: center; gap: .6rem; }
+.status { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem .4rem; max-width: 100%; }
 .music {
   height: 38px; padding: 0 .85rem; border-radius: 999px; flex: none;
   display: flex; align-items: center; gap: .55rem;
@@ -244,7 +244,7 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 /* ползунок громкости: тонкая дорожка, заполненная красным, и маленький белый бегунок */
 .vol {
   --v: 18%; -webkit-appearance: none; appearance: none; flex: none;
-  width: 56px; height: 4px; border-radius: 4px; margin: 0 .2rem; cursor: pointer; outline: none;
+  width: 52px; height: 4px; border-radius: 4px; margin: 0 .15rem; cursor: pointer; outline: none;
   background: linear-gradient(90deg, var(--red) var(--v), rgba(255, 255, 255, .22) var(--v));
 }
 .vol[hidden] { display: none; }
@@ -300,7 +300,7 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
   background-image: url("../assets/flowers/bflower5.png");
   transform: rotate(-60deg);
 }
-.members b { font-family: var(--font-head); font-weight: 400; font-size: 1.2rem; margin-left: .2rem; }
+.members b { display: inline-block; font-family: var(--font-head); font-weight: 400; font-size: 1.2rem; margin-left: .2rem; }
 
 /* ---------- Витрина скинов ---------- */
 .stage {
@@ -741,4 +741,88 @@ button.rel-item.clan.themed.named b {
   display: block;
   transform: none !important;
   transition: none !important;
+}
+
+/* ---------- Кнопка смены языка Язык: RU / ENG ---------- */
+.status .lang-btn {
+  height: 34px;
+  margin-left: .5rem;
+  padding: 0 .85rem;
+  border-radius: 999px;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: .28rem;
+  font-family: var(--font-head);
+  font-size: .9rem;
+  letter-spacing: .08em;
+  white-space: nowrap;
+  background: rgba(0, 0, 0, .45);
+  border: 1px solid rgba(255, 255, 255, .2);
+  color: rgba(246, 243, 239, .55);
+  transition: border-color .2s, background .2s, transform .2s;
+}
+.status .lang-btn {
+  overflow: hidden;
+}
+.status .lang-btn .lang-title,
+.status .lang-btn .lang-ru,
+.status .lang-btn .lang-en,
+.status .lang-btn .sep {
+  display: inline-block;
+}
+.status .lang-btn .lang-title {
+  color: rgba(246, 243, 239, .75);
+  margin-right: .15rem;
+}
+.status .lang-btn:hover,
+.status .lang-btn:focus-visible {
+  border-color: #fff;
+  background: rgba(204, 29, 23, .4);
+  transform: translateY(-2px);
+  outline: none;
+}
+.status .lang-btn .on {
+  color: var(--white);
+  text-shadow: 0 0 8px rgba(204, 29, 23, .85);
+}
+.status .lang-btn .sep {
+  opacity: .35;
+}
+
+
+/* ---------- Плавная смена языка: появление букв из лепестков и плавный сдвиг панели ---------- */
+.members {
+  overflow: hidden;
+  vertical-align: middle;
+}
+.members-label {
+  display: inline-block;
+}
+.morph-ch {
+  position: relative;
+  display: inline-block;
+  vertical-align: bottom;
+}
+.morph-ch.in {
+  animation: lanvp-lang-trail .85s cubic-bezier(.2, .8, .25, 1) backwards;
+  animation-delay: calc(var(--ci, 0) * 32ms + 90ms);
+}
+@keyframes lanvp-lang-trail {
+  0% {
+    opacity: 0;
+    transform: translateX(-.85em);
+    text-shadow: -.25em 0 .06em #cc1d17, -.55em 0 .14em rgba(204, 29, 23, .75), -.9em 0 .26em rgba(204, 29, 23, .4);
+  }
+  25% {
+    opacity: 1;
+  }
+  55% {
+    text-shadow: -.2em 0 .08em rgba(204, 29, 23, .85), -.45em 0 .18em rgba(204, 29, 23, .5), -.7em 0 .3em rgba(204, 29, 23, .2);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+    text-shadow: none;
+  }
 }

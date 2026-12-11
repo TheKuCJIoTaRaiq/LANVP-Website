@@ -209,14 +209,14 @@ window.LANVP_CONFIG = {
         ] },
     ],
     enemies: [
-      { id: "wef", tags: "WEF / IWEFI", name: "WYWERNS OF THE ETERNAL FOREST", note: "Доживают последние дни. Распад близок.",
+      { id: "wef", tags: "WEF / IWEFI", name: "WYWERNS OF THE ETERNAL FOREST", note: "Доживают последние дни. Распад близок.", noteEn: "Living out their final days. Collapse is near.",
         theme: ["#17302a", "#183a30", "#185a42", "#1a705a", "#1d8169", "#54b58c", "#8ee3bf", "#daceb9"],
         nameColor: ["#54b58c", "#8ee3bf"],
         skins: [
           { name: "WEF — Official member", file: "assets/skins/wef1.jpg" },
           { name: "IWEFI — Probation member", file: "assets/skins/wef2.jpg" }
         ] },
-      { id: "triad", tags: "TRIAD", name: "TRIAD OF THE PHOENIXES", note: "Более не хотят сражаться, ищут мира.",
+      { id: "triad", tags: "TRIAD", name: "TRIAD OF THE PHOENIXES", note: "Более не хотят сражаться, ищут мира.", noteEn: "No longer wish to fight, seeking peace.",
         theme: ["#121131", "#141266", "#0f1585", "#0f1fbb", "#282ac2", "#1653c6", "#2794e5", "#b6c2ba", "#1978e9"],
         nameColor: ["#2794e5", "#b6c2ba"],
         skins: [
@@ -224,14 +224,14 @@ window.LANVP_CONFIG = {
           { name: "TRIAD — Novus", file: "assets/skins/triad2.jpg" },
           { name: "TRIAD — Boreal", file: "assets/skins/triad3.jpg" }
         ] },
-      { id: "sclk", tags: "SCLK", name: "The Festive City of Silence", note: "Доживают последние дни, прячась от нас.",
+      { id: "sclk", tags: "SCLK", name: "The Festive City of Silence", note: "Доживают последние дни, прячась от нас.", noteEn: "Living out their final days, hiding from us.",
         theme: ["#0c0f10", "#101e2b", "#102a41", "#0f3655", "#0d3d5d", "#0e9691", "#4ad7c9", "#b0afa5", "#0e5176", "#516570"],
         nameColor: ["#53d5d3", "#a9c5a8"],
         skins: [
           { name: "SCLK — Member", file: "assets/skins/sclk1.jpg" },
           { name: "SCLK — Trial", file: "assets/skins/sclk2.jpg" }
         ] },
-      { id: "exile", tags: "EXILE", name: "Wrath Of The Exiled", note: "Более менее активный враг, но все еще слабый.",
+      { id: "exile", tags: "EXILE", name: "Wrath Of The Exiled", note: "Более менее активный враг, но все еще слабый.", noteEn: "A somewhat active enemy, yet still weak.",
         // палитра: тёмный фон ×3 (чёрно-синий → вино), акценты ×3 (кровавые), светлые ×2, 9-й — яркий красный для свечения, 10-й — приглушённый синий
         theme: ["#06060e", "#202142", "#2e0912", "#610a0c", "#820203", "#bc100a", "#e5564b", "#c8d2e2", "#bc100a", "#2c4765"],
         nameColor: ["#e5564b", "#c8d2e2"],
@@ -241,7 +241,7 @@ window.LANVP_CONFIG = {
           { name: "EXILE — Coniferon", file: "assets/skins/exile3.jpg" },
           { name: "EXILE — Lucensia", file: "assets/skins/exile4.jpg" }
         ] },
-      { id: "prax", tags: "PRAX", name: "PRAEXIS", note: "Слабоваты, иногда можем сражаться на одной стороне.",
+      { id: "prax", tags: "PRAX", name: "PRAEXIS", note: "Слабоваты, иногда можем сражаться на одной стороне.", noteEn: "Rather weak; occasionally we can fight on the same side.",
         theme: ["#191c23", "#251b4a", "#3e2696", "#3b2db4", "#543bc0", "#543bc0", "#e9e4dc", "#e9e4dc", "#0c05d2", "#543bc0"],
         nameColor: ["#543bc0", "#e9e4dc"],
         skins: [
@@ -249,7 +249,7 @@ window.LANVP_CONFIG = {
           { name: "PRAX — Feral Korathos", file: "assets/skins/prax2.jpg" },
           { name: "PRAX — Boreal Warden", file: "assets/skins/prax3.jpg" }
         ] },
-      { id: "drim", tags: "DRIM", name: "THE DREAMLESS IMPERIUM", note: "Решили предать нас, и теперь поплатятся.",
+      { id: "drim", tags: "DRIM", name: "THE DREAMLESS IMPERIUM", note: "Решили предать нас, и теперь поплатятся.", noteEn: "Chose to betray us, and now they will pay the price.",
         // палитра: фон ×3 (чёрный → тёмно-синий → намёк бордо), акценты ×3 (синий, серо-синий, красный), светлые ×2 (голубой, белый), 9-й — синий (свечение, наведение), 10-й — рамка арта
         theme: ["#040406", "#090b14", "#5a0e23", "#225ee0", "#637b9d", "#c10839", "#8eb8d9", "#f7feff", "#225ee0", "#637b9d"],
         nameColor: "#f7feff",

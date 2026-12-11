@@ -103,12 +103,218 @@
   else if (typeof mc === "string" && mc.trim()) num.textContent = mc.trim();
   else num.textContent = "-";
 
+  /* ---------- Переключение языка RU / ENG ---------- */
+  var LKEY = "lanvp-lang";
+  var lang = "ru";
+  try {
+    var savedLang = localStorage.getItem(LKEY);
+    if (savedLang === "en" || savedLang === "ru") lang = savedLang;
+  } catch (e) {}
+
+  var I18N = {
+    ru: {
+      hint: "клик",
+      menu: { allies: "Союзы", neutrals: "Нейтралы", enemies: "Враги", leaders: "Лидеры", skins: "Скины", join: "Вступить" },
+      membersLabel: "Участников:",
+      langLabel: "Язык:",
+      win: { allies: "Союзы", neutrals: "Нейтралы", enemies: "Враги", leaders: "Лидеры", skins: "Скины", gallery: "Арты", author: "Контакты", join: "Вступление" },
+      roleLeader: "Лидер",
+      leaderLabel: "Лидер:",
+      unknownAria: "неизвестен",
+      emptyList: "Здесь пока никого нет.",
+      skinsSoon: "Скины скоро появятся.",
+      joinDesc: "Заполни анкету: сначала получаешь приписку испытательного срока, затем — клановую.",
+      probation: "Испытательный срок",
+      member: "Участник",
+      recruitOpen: "Набор открыт",
+      copied: "Скопировано",
+      prev: "Назад",
+      next: "Вперёд"
+    },
+    en: {
+      hint: "click",
+      menu: { allies: "Allies", neutrals: "Neutrals", enemies: "Enemies", leaders: "Leaders", skins: "Skins", join: "Join" },
+      membersLabel: "Members:",
+      langLabel: "Language:",
+      win: { allies: "Allies", neutrals: "Neutrals", enemies: "Enemies", leaders: "Leaders", skins: "Skins", gallery: "Arts", author: "Contacts", join: "Join Us" },
+      roleLeader: "Leader",
+      leaderLabel: "Leader:",
+      unknownAria: "unknown",
+      emptyList: "Nobody here yet.",
+      skinsSoon: "Skins coming soon.",
+      joinDesc: "Fill out the application: first you receive the trial tag, then the clan tag.",
+      probation: "Trial period",
+      member: "Member",
+      recruitOpen: "Recruitment open",
+      copied: "Copied",
+      prev: "Previous",
+      next: "Next"
+    }
+  };
+  function t(k) { return I18N[lang][k]; }
+
+  var statusBox = $(".status");
+  var langBtn = document.createElement("button");
+  langBtn.type = "button";
+  langBtn.className = "lang-btn";
+  langBtn.setAttribute("aria-label", "Switch language / Сменить язык");
+  if (statusBox) statusBox.appendChild(langBtn);
+
+  var petalBursts = [];
+  function burstTextToPetals(el) {
+    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null, false);
+    var node, range = document.createRange();
+    while ((node = walker.nextNode())) {
+      var str = node.nodeValue || "";
+      for (var i = 0; i < str.length; i++) {
+        if (/\s/.test(str[i])) continue;
+        range.setStart(node, i);
+        range.setEnd(node, i + 1);
+        var r = range.getBoundingClientRect();
+        if (r.width > 0 && r.height > 0) {
+          petalBursts.push({
+            x: r.left + r.width / 2,
+            y: r.top + r.height / 2,
+            ch: str[i],
+            fontSize: parseFloat(getComputedStyle(el).fontSize) || 17
+          });
+        }
+      }
+    }
+  }
+
+  function renderMorphText(targetEl, text, animate) {
+    if (!targetEl) return;
+    var chars = Array.from(text);
+    targetEl.innerHTML = chars.map(function (ch, idx) {
+      if (ch === " ") return " ";
+      return '<span class="morph-ch' + (animate ? ' in' : '') + '" style="--ci:' + idx + ';z-index:' + Math.max(1, 24 - idx) + '">' + esc(ch) + '</span>';
+    }).join("");
+  }
+
+  function applyLang(animate) {
+    document.documentElement.lang = lang;
+
+    var hintEl = $("#logo-hint");
+    var memEl = $(".members");
+    var memLabel = memEl ? $(".members-label", memEl) : null;
+    if (memEl && !memLabel) {
+      memLabel = document.createElement("span");
+      memLabel.className = "members-label";
+      var oldText = memEl.firstChild && memEl.firstChild.nodeType === 3 ? memEl.firstChild.nodeValue : "";
+      if (memEl.firstChild && memEl.firstChild.nodeType === 3) memEl.removeChild(memEl.firstChild);
+      memEl.insertBefore(memLabel, memEl.firstChild);
+      memEl.insertBefore(document.createTextNode(" "), memLabel.nextSibling);
+      if (oldText) memLabel.textContent = oldText.trim();
+    }
+
+    var langTitleEl = langBtn ? $(".lang-title", langBtn) : null;
+    if (langBtn && !langTitleEl) {
+      langBtn.innerHTML = '<span class="lang-title"></span> ' +
+        '<span class="lang-ru">RU</span><span class="sep">/</span><span class="lang-en">ENG</span>';
+      langTitleEl = $(".lang-title", langBtn);
+    }
+
+    // FLIP: запоминаем позиции всех элементов в .status, а также числа #members-count и RU/ENG
+    var statusItems = statusBox ? Array.prototype.slice.call(statusBox.children) : [];
+    var extraFlip = [];
+    if (num) extraFlip.push(num);
+    if (langBtn) {
+      var ruSpan = $(".lang-ru", langBtn), sepSpan = $(".sep", langBtn), enSpan = $(".lang-en", langBtn);
+      if (ruSpan) extraFlip.push(ruSpan);
+      if (sepSpan) extraFlip.push(sepSpan);
+      if (enSpan) extraFlip.push(enSpan);
+    }
+    var flipTargets = statusItems.concat(extraFlip);
+    var firstRects = animate ? flipTargets.map(function (el) { return el.getBoundingClientRect(); }) : [];
+    var memFirstW = (animate && memEl) ? memEl.getBoundingClientRect().width : 0;
+    var langFirstW = (animate && langBtn) ? langBtn.getBoundingClientRect().width : 0;
+
+    if (animate) {
+      if (memLabel) burstTextToPetals(memLabel);
+      if (langTitleEl) burstTextToPetals(langTitleEl);
+      if (hintEl && !hintEl.classList.contains("gone")) burstTextToPetals(hintEl);
+      $$(".menu-btn[data-open]").forEach(function (b) { burstTextToPetals(b); });
+    }
+
+    if (langBtn) {
+      if (langTitleEl) renderMorphText(langTitleEl, t("langLabel"), animate);
+      var ruEl = $(".lang-ru", langBtn), enEl = $(".lang-en", langBtn);
+      if (ruEl) ruEl.classList.toggle("on", lang === "ru");
+      if (enEl) enEl.classList.toggle("on", lang === "en");
+    }
+
+    if (hintEl) {
+      var svg = hintEl.querySelector("svg");
+      hintEl.innerHTML = (svg ? svg.outerHTML + " " : "") + '<span class="hint-txt"></span>';
+      renderMorphText($(".hint-txt", hintEl), t("hint"), animate);
+    }
+    $$(".menu-btn[data-open]").forEach(function (b) {
+      var k = b.dataset.open;
+      if (I18N[lang].menu[k]) renderMorphText(b, I18N[lang].menu[k], animate);
+    });
+    if (memLabel) {
+      renderMorphText(memLabel, t("membersLabel"), animate);
+    }
+    if (typeof placeHint === "function") placeHint();
+
+    // FLIP: плавно анимируем изменение ширины плашек и смещение #members-count (~184), музыки, ползунка и RU/ENG
+    if (animate && flipTargets.length) {
+      var animateWidth = function (box, w0) {
+        if (!box || !w0) return;
+        var w1 = box.getBoundingClientRect().width;
+        if (Math.abs(w0 - w1) > 0.5) {
+          box.style.transition = "none";
+          box.style.width = w0 + "px";
+          box.offsetWidth;
+          box.style.transition = "width .55s cubic-bezier(.22, .8, .25, 1)";
+          box.style.width = w1 + "px";
+          clearTimeout(box._wt);
+          box._wt = setTimeout(function () { box.style.width = ""; box.style.transition = ""; }, 600);
+        }
+      };
+      animateWidth(memEl, memFirstW);
+      animateWidth(langBtn, langFirstW);
+
+      flipTargets.forEach(function (el, i) {
+        var r0 = firstRects[i];
+        if (!r0) return;
+        var r1 = el.getBoundingClientRect();
+        var dx = r0.left - r1.left, dy = r0.top - r1.top;
+        if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) return;
+        el.style.transition = "none";
+        el.style.transform = "translate(" + dx + "px," + dy + "px)";
+        el.offsetWidth;
+        el.style.transition = "transform .55s cubic-bezier(.22, .8, .25, 1)";
+        el.style.transform = "";
+        clearTimeout(el._ft);
+        el._ft = setTimeout(function () { el.style.transition = ""; }, 600);
+      });
+    }
+  }
+
+  var lastLangSwitch = 0;
+  var LANG_CD = 1000;
+  if (langBtn) {
+    langBtn.addEventListener("click", function () {
+      var now = Date.now();
+      if (now - lastLangSwitch < LANG_CD) return;
+      lastLangSwitch = now;
+      lang = lang === "ru" ? "en" : "ru";
+      try { localStorage.setItem(LKEY, lang); } catch (e) {}
+      sfx.click();
+      sfx.step(2, false);
+      applyLang(true);
+    });
+  }
+
   /* ---------- Содержимое окон ---------- */
   var relTitles = { allies: "Союзы", neutrals: "Нейтралы", enemies: "Враги" };
 
   function relationsHtml(key) {
     var list = C.relations[key] || [];
-    if (!list.length) return '<p class="empty">Здесь пока никого нет.</p>';
+    if (!list.length) return '<p class="empty">' + esc(t("emptyList")) + "</p>";
     return '<div class="rel-list">' + list.map(function (c) {
       var inner = "<b>" + esc(c.name) + "</b>" + (c.note ? "<small>" + esc(c.note) + "</small>" : "");
       return c.url
@@ -119,16 +325,17 @@
 
   function leadersHtml() {
     return '<div class="leader-list">' + C.leaders.map(function (l) {
-      return '<div class="leader"><div class="role">' + esc(l.role) + "</div><h3>" + esc(l.name) + "</h3></div>";
+      var role = (lang === "en" && l.role === "Лидер") ? t("roleLeader") : l.role;
+      return '<div class="leader"><div class="role">' + esc(role) + "</div><h3>" + esc(l.name) + "</h3></div>";
     }).join("") + "</div>";
   }
 
   function joinHtml() {
     var L = C.links || {};
-    return '<div class="join"><p>Заполни анкету: сначала получаешь приписку испытательного срока, затем — клановую.</p>' +
-      '<div class="tags"><div>Испытательный срок<b>' + esc(C.probationTag) + "</b></div>" +
-      "<div>Участник<b>" + esc(C.tag) + "</b></div></div>" +
-      '<div class="recruit">Набор открыт</div>' +
+    return '<div class="join"><p>' + esc(t("joinDesc")) + '</p>' +
+      '<div class="tags"><div>' + esc(t("probation")) + '<b>' + esc(C.probationTag) + "</b></div>" +
+      "<div>" + esc(t("member")) + '<b>' + esc(C.tag) + "</b></div></div>" +
+      '<div class="recruit">' + esc(t("recruitOpen")) + '</div>' +
       '<div class="join-links">' +
       (L.telegram ? '<a class="btn tg" href="' + esc(L.telegram) + '" target="_blank" rel="noopener">Telegram</a>' : "") +
       (L.discord ? '<a class="btn ds" href="' + esc(L.discord) + '" target="_blank" rel="noopener">Discord</a>' : "") +
@@ -244,7 +451,7 @@
     run(); tick = setInterval(run, 110);
   }
   function leaderHtml(c) {
-    return c.leader ? '<span class="who">' + esc(c.leader) + "</span>" : '<span class="who unknown" aria-label="неизвестен"></span>';
+    return c.leader ? '<span class="who">' + esc(c.leader) + "</span>" : '<span class="who unknown" aria-label="' + esc(t("unknownAria")) + '"></span>';
   }
   var clanKey = "allies";                       // какой раздел открыт: союзы или нейтралы (у обоих карточки кланов)
   var CLAN_KEYS = { allies: 1, neutrals: 1, enemies: 1 };
@@ -261,7 +468,7 @@
   }
   function alliesHtml() {
     var list = C.relations[clanKey] || [];
-    if (!list.length) return '<p class="empty">Здесь пока никого нет.</p>';
+    if (!list.length) return '<p class="empty">' + esc(t("emptyList")) + "</p>";
     return '<div class="rel-list clans">' + list.map(function (c, i) {
       return '<button class="rel-item clan' + (c.theme ? ' themed' : '') + (c.theme && c.nameColor ? ' named' : '') + '" data-c="' + i + '"' + themeStyle(c) + '><b>' + esc(c.name) + "</b></button>";
     }).join("") + "</div>";
@@ -280,20 +487,21 @@
           '<div class="ruina-center"><img src="' + esc(col.avatar) + '" alt=""></div>' +
         '</div>'
       : "";
-    return '<button class="back" id="clan-back">← ' + esc(relTitles[clanKey]) + '</button>' +
+    var noteText = (lang === "en" && c.noteEn) ? c.noteEn : c.note;
+    return '<button class="back" id="clan-back">← ' + esc(I18N[lang].win[clanKey]) + '</button>' +
       '<div class="clan-head"><div class="clan-name">' + esc(c.name) + "</div>" +
       '<div class="clan-tags">' + esc(c.tags) + "</div>" +
       (c.note !== undefined && !c.leader
-        ? '<div class="clan-note">' + esc(c.note) + "</div></div>"          // у врагов вместо лидера — комментарий
-        : '<div class="clan-leader">Лидер: ' + leaderHtml(c) + "</div></div>") +
+        ? '<div class="clan-note">' + esc(noteText) + "</div></div>"          // у врагов вместо лидера — комментарий
+        : '<div class="clan-leader">' + esc(t("leaderLabel")) + ' ' + leaderHtml(c) + "</div></div>") +
       (sk.length
         ? '<div class="skin-view fit"><div class="art-frame"><img id="skin-big" class="on" alt=""><img alt="">' +
-          '<button class="nav prev" aria-label="Назад">‹</button><button class="nav next" aria-label="Вперёд">›</button></div></div>' +
+          '<button class="nav prev" aria-label="' + esc(t("prev")) + '">‹</button><button class="nav next" aria-label="' + esc(t("next")) + '">›</button></div></div>' +
           '<div class="skin-name" id="skin-name"></div>' +
           '<div class="skin-thumbs g">' + sk.map(function (s, i) {
             return '<button data-i="' + i + '" aria-label="' + esc(s.name) + '"><img src="' + esc(s.file) + '" alt=""></button>';
           }).join("") + "</div>"
-        : collageBlock || '<p class="empty soon">Скины скоро появятся.</p>');
+        : collageBlock || '<p class="empty soon">' + esc(t("skinsSoon")) + "</p>");
   }
   var winEl = $(".window"), winTimer = 0;
   function swapBody(fn) {                       // плавная смена содержимого окна + плавное изменение его высоты
@@ -338,7 +546,7 @@
     } else w.classList.remove("themed");
   }
   function showAllies(first) {
-    title.textContent = relTitles[clanKey];
+    title.textContent = I18N[lang].win[clanKey];
     var go = function () { applyTheme(null); body.innerHTML = alliesHtml(); };
     if (first) go(); else swapBody(go);
   }
@@ -396,13 +604,14 @@
     overlay.classList.toggle("wide", key === "skins" || key === "gallery" || !!CLAN_KEYS[key]);
     body._arrows = null; stopTick(); applyTheme(null);
     overlay.classList.toggle("small", key === "author");
-    if (key === "skins") { title.textContent = "Скины"; body.innerHTML = skinsHtml(C.skins, false); bindSkins(C.skins, 0); }
-    else if (key === "gallery") { title.textContent = "Арты"; body.innerHTML = skinsHtml(SHOW, true); bindSkins(SHOW, start || 0); }
-    else if (key === "leaders") { title.textContent = "Лидеры"; body.innerHTML = leadersHtml(); }
-    else if (key === "author") { title.textContent = "Контакты"; body.innerHTML = authorHtml(); }
+    var wTitles = I18N[lang].win;
+    if (key === "skins") { title.textContent = wTitles.skins; body.innerHTML = skinsHtml(C.skins, false); bindSkins(C.skins, 0); }
+    else if (key === "gallery") { title.textContent = wTitles.gallery; body.innerHTML = skinsHtml(SHOW, true); bindSkins(SHOW, start || 0); }
+    else if (key === "leaders") { title.textContent = wTitles.leaders; body.innerHTML = leadersHtml(); }
+    else if (key === "author") { title.textContent = wTitles.author; body.innerHTML = authorHtml(); }
     else if (CLAN_KEYS[key]) { clanKey = key; showAllies(true); }
-    else if (key === "join") { title.textContent = "Вступление"; body.innerHTML = joinHtml(); }
-    else { title.textContent = relTitles[key]; body.innerHTML = relationsHtml(key); }
+    else if (key === "join") { title.textContent = wTitles.join; body.innerHTML = joinHtml(); }
+    else { title.textContent = wTitles[key] || relTitles[key]; body.innerHTML = relationsHtml(key); }
     $$(".rel-item, .clan-head, .leader, .contact, .empty, .skin-view, .skin-name, .skin-thumbs button, .join > *", body).forEach(function (el, i) {
       el.classList.add("reveal"); el.style.setProperty("--i", Math.min(i, 10));
     });
@@ -428,7 +637,7 @@
     var b = e.target.closest && e.target.closest("[data-copy]");
     if (!b) return;
     var text = b.getAttribute("data-copy"), out = b.querySelector(".c-user"), done = function (ok) {
-      out.textContent = ok ? "Скопировано" : text;
+      out.textContent = ok ? t("copied") : text;
       b.classList.toggle("copied", ok);
       clearTimeout(b._t); b._t = setTimeout(function () { out.textContent = text; b.classList.remove("copied"); }, 1800);
     };
@@ -510,6 +719,7 @@
     hint.style.top = Math.round(pr.top - box.top + pr.height / 2) + "px";
   }
   placeHint();
+  applyLang();
   addEventListener("load", placeHint);
   addEventListener("resize", placeHint);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(placeHint);
@@ -734,8 +944,46 @@
         alpha: .78 + depth * .2
       };
     }
+    var burstPetals = [];
+    function flushBursts() {
+      if (!petalBursts.length || !sprites.length) return;
+      while (petalBursts.length) {
+        var b = petalBursts.shift();
+        var sp = pick();
+        var sz = 18 + Math.random() * 12;
+        var k = sz / Math.max(sp.img.naturalWidth, sp.img.naturalHeight);
+        var ang = -Math.PI * 0.15 - Math.random() * Math.PI * 0.7;
+        var spd = 0.65 + Math.random() * 1.1;
+        burstPetals.push({
+          sp: sp,
+          w: sp.img.naturalWidth * k,
+          h: sp.img.naturalHeight * k,
+          x: b.x,
+          y: b.y,
+          ch: b.ch,
+          fontSize: b.fontSize,
+          vx: Math.cos(ang) * spd + (Math.random() - 0.35) * 0.8,
+          vy: Math.sin(ang) * spd - 0.25,
+          maxVy: 0.6 + Math.random() * 0.65,
+          grav: 0.012 + Math.random() * 0.01,
+          drag: 0.988,
+          sway: 0.3 + Math.random() * 0.45,
+          swayPh: Math.random() * 6.28,
+          swaySp: 0.01 + Math.random() * 0.014,
+          a: (Math.random() - 0.5) * 0.4,
+          va: (Math.random() - 0.5) * 0.032,
+          flip: Math.random() * 6.28,
+          vf: 0.022 + Math.random() * 0.025,
+          alpha: 0.85 + Math.random() * 0.13,
+          age: 0,
+          morphFrames: 42
+        });
+      }
+    }
+
     function tick() {
       ctx.clearRect(0, 0, W, H);
+      flushBursts();
       for (var i = 0; i < petals.length; i++) {
         var p = petals[i];
         p.y += p.vy; p.swayPh += p.swaySp; p.x += Math.sin(p.swayPh) * p.sway; p.a += p.va; p.flip += p.vf;
@@ -747,6 +995,52 @@
         ctx.scale(1, .45 + .55 * Math.abs(Math.cos(p.flip)));
         ctx.drawImage(p.sp.img, -p.w / 2, -p.h / 2, p.w, p.h);
         ctx.restore();
+      }
+      for (var j = burstPetals.length - 1; j >= 0; j--) {
+        var bp = burstPetals[j];
+        bp.age++;
+        bp.swayPh += bp.swaySp;
+        bp.vx = bp.vx * bp.drag + Math.sin(bp.swayPh) * 0.025;
+        bp.vy = Math.min(bp.maxVy, bp.vy * bp.drag + bp.grav);
+        bp.x += bp.vx + Math.sin(bp.swayPh) * bp.sway * 0.45;
+        bp.y += bp.vy;
+        bp.a += bp.va;
+        bp.flip += bp.vf;
+
+        if (bp.y > H + 60 || bp.x < -120 || bp.x > W + 120) {
+          burstPetals.splice(j, 1);
+          continue;
+        }
+
+        var m = Math.min(1, bp.age / bp.morphFrames);
+        var letterAlpha = m < 1 ? (1 - m) : 0;
+        var petalAlpha = m < 1 ? (m * bp.alpha) : bp.alpha;
+        var scalePop = m < 1 ? (0.7 + m * 0.3) : 1;
+
+        if (letterAlpha > 0.01) {
+          ctx.save();
+          ctx.globalAlpha = letterAlpha;
+          ctx.translate(bp.x, bp.y);
+          ctx.rotate(bp.a * 0.5);
+          ctx.scale(1 - m * 0.35, 1 + m * 0.15);
+          ctx.font = bp.fontSize + 'px "Bankai", "Cormorant Garamond", serif';
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillStyle = "#f6f3ef";
+          ctx.shadowColor = "rgba(204, 29, 23, 0.85)";
+          ctx.shadowBlur = 8;
+          ctx.fillText(bp.ch, 0, 0);
+          ctx.restore();
+        }
+        if (petalAlpha > 0.01) {
+          ctx.save();
+          ctx.globalAlpha = petalAlpha;
+          ctx.translate(bp.x, bp.y);
+          ctx.rotate(bp.a);
+          ctx.scale(scalePop, scalePop * (.45 + .55 * Math.abs(Math.cos(bp.flip))));
+          ctx.drawImage(bp.sp.img, -bp.w / 2, -bp.h / 2, bp.w, bp.h);
+          ctx.restore();
+        }
       }
       requestAnimationFrame(tick);
     }
