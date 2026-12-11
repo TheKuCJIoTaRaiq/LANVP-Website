@@ -649,3 +649,96 @@ button.rel-item.clan.themed.named b {
 .skin-view.fit .art-frame img.on { opacity: 1; }
 .window.themed .art-frame { border-color: var(--t9, var(--t5)); }
 @media (max-width: 800px) { .skin-view.fit { height: 36vh; } }
+
+
+/* ---------- Интерактивная доска RUINA: 4 угла с рамкой как у аватарки, при наведении увеличиваются ---------- */
+.ruina-board {
+  position: relative;
+  width: min(340px, 100%);
+  aspect-ratio: 1 / 1;
+  margin: 1rem auto 0;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, .45);
+  background: #09090b;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, .55);
+}
+.window.themed .ruina-board { border-color: var(--t9, var(--t5)); }
+
+.ruina-grid {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 6px;
+  padding: 6px;
+  background: #09090b;
+}
+
+.ruina-q {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  padding: 0;
+  border-radius: 10px;
+  outline: none;
+  border: 2px solid #09090b;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, .35), 0 4px 14px rgba(0, 0, 0, .75);
+  background: #09090b;
+  transition: transform .35s var(--ease), box-shadow .3s var(--ease), filter .3s var(--ease), border-color .3s var(--ease);
+  will-change: transform;
+}
+.ruina-q img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform .35s var(--ease), filter .35s var(--ease);
+  will-change: transform;
+}
+.ruina-q:hover,
+.ruina-q:focus-visible {
+  transform: scale(1.06);
+  filter: brightness(1.06);
+  z-index: 2;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--t6, #fff) 65%, transparent), 0 8px 20px color-mix(in srgb, var(--t8, var(--t4, #cc1d17)) 35%, rgba(0, 0, 0, .85));
+}
+.ruina-q:hover img,
+.ruina-q:focus-visible img {
+  transform: scale(1.05);
+}
+.ruina-q.tl { transform-origin: top left; }
+.ruina-q.tr { transform-origin: top right; }
+.ruina-q.bl { transform-origin: bottom left; }
+.ruina-q.br { transform-origin: bottom right; }
+.ruina-q.tl img { transform-origin: top left; }
+.ruina-q.tr img { transform-origin: top right; }
+.ruina-q.bl img { transform-origin: bottom left; }
+.ruina-q.br img { transform-origin: bottom right; }
+
+/* Центральная аватарка ruina0.png остаётся неизменной по размеру */
+.ruina-center {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 34%;
+  height: 34%;
+  transform: translate(-50%, -50%);
+  z-index: 3;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 2px solid #09090b;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, .35), 0 6px 18px rgba(0, 0, 0, .85);
+  background: #09090b;
+  pointer-events: auto;
+}
+.ruina-center img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transform: none !important;
+  transition: none !important;
+}

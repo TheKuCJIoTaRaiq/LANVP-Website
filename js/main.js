@@ -268,6 +268,18 @@
   }
   function clanHtml(c) {
     var sk = c.skins || [];
+    var col = c.collage;
+    var collageBlock = col
+      ? '<div class="ruina-board" data-ruina-board>' +
+          '<div class="ruina-grid">' +
+            '<div class="ruina-q tl"><img src="' + esc(col.corners[0].file) + '" alt=""></div>' +
+            '<div class="ruina-q tr"><img src="' + esc(col.corners[1].file) + '" alt=""></div>' +
+            '<div class="ruina-q bl"><img src="' + esc(col.corners[3].file) + '" alt=""></div>' +
+            '<div class="ruina-q br"><img src="' + esc(col.corners[2].file) + '" alt=""></div>' +
+          '</div>' +
+          '<div class="ruina-center"><img src="' + esc(col.avatar) + '" alt=""></div>' +
+        '</div>'
+      : "";
     return '<button class="back" id="clan-back">← ' + esc(relTitles[clanKey]) + '</button>' +
       '<div class="clan-head"><div class="clan-name">' + esc(c.name) + "</div>" +
       '<div class="clan-tags">' + esc(c.tags) + "</div>" +
@@ -281,7 +293,7 @@
           '<div class="skin-thumbs g">' + sk.map(function (s, i) {
             return '<button data-i="' + i + '" aria-label="' + esc(s.name) + '"><img src="' + esc(s.file) + '" alt=""></button>';
           }).join("") + "</div>"
-        : '<p class="empty soon">Скины скоро появятся.</p>');
+        : collageBlock || '<p class="empty soon">Скины скоро появятся.</p>');
   }
   var winEl = $(".window"), winTimer = 0;
   function swapBody(fn) {                       // плавная смена содержимого окна + плавное изменение его высоты
@@ -293,7 +305,7 @@
     setTimeout(function () {
       if (t !== clanSwap) return;
       stopTick(); fn();
-      $$(".rel-item, .clan-head, .back, .skin-view, .skin-name, .skin-thumbs button, .empty", body).forEach(function (el, i) {
+      $$(".rel-item, .clan-head, .back, .skin-view, .skin-name, .skin-thumbs button, .ruina-board, .empty", body).forEach(function (el, i) {
         el.classList.add("reveal"); el.style.setProperty("--i", Math.min(i, 10));
       });
       body.scrollTop = 0;
@@ -339,6 +351,16 @@
       $("#clan-back").addEventListener("click", function () { sfx.click(); showAllies(false); });
       if ((c.skins || []).length) {
         bindSkins(c.skins, 0);
+        var board = $("[data-ruina-board]", body);
+        if (board) {
+          board.addEventListener("click", function (e) {
+            var q = e.target.closest && e.target.closest("[data-i]");
+            if (!q) return;
+            var idxTarget = +q.dataset.i;
+            var thumb = $$(".skin-thumbs button")[idxTarget];
+            if (thumb) { sfx.click(); thumb.click(); }
+          });
+        }
         var cur = 0, n = c.skins.length;
         var go = function (d) { cur = (cur + d + n) % n; $$(".skin-thumbs button")[cur].click(); };
         $(".nav.prev").addEventListener("click", function () { go(-1); });

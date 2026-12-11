@@ -116,8 +116,30 @@ window.LANVP_CONFIG = {
           { name: "YAKZ — Korathos", file: "assets/skins/yakz2.jpg" },
           { name: "YAKZ — Valkyrie", file: "assets/skins/yakz3.jpg" }
         ] },
-      { id: "ruina", tags: "RUINA / RUIN / RNA / RUiNA / ruina", name: "RUINA", leader: "@EmmMyauso", skins: [] },
-      { id: "brd", tags: "BRD", name: "BIRDS ROYAL DAWN", leader: "", skins: [] }
+      { id: "ruina", tags: "RUINA / RAINA", name: "RUINA", leader: "@EmmMyauso",
+        // фон: чёрный центр эмблемы + тёмные тона (#09090b, #171416, #281517), акценты: #5c1f1a, #9e2c22, #d4822a, светлые / эмблема: #e5dfd7, #f7f5f0
+        theme: ["#09090b", "#171416", "#281517", "#5c1f1a", "#9e2c22", "#d4822a", "#e5dfd7", "#f7f5f0", "#c83728", "#e5dfd7"],
+        nameColor: ["#e5dfd7", "#d4822a"],
+        collage: {
+          base: "assets/skins/ruina.png",
+          avatar: "assets/skins/ruina0.png",
+          corners: [
+            { index: 1, pos: "tl", file: "assets/skins/ruina1.png", name: "RAINA — Левый-верхний" },
+            { index: 2, pos: "tr", file: "assets/skins/ruina2.png", name: "RAINA — Правый-верхний" },
+            { index: 3, pos: "br", file: "assets/skins/ruina3.png", name: "RAINA — Правый нижний" },
+            { index: 4, pos: "bl", file: "assets/skins/ruina4.png", name: "RAINA — Левый-нижний" }
+          ]
+        },
+        skins: [] },
+      { id: "brd", tags: "BRD", name: "BIRDS ROYAL DAWN", leader: "",
+        // палитра: тёмный фон ×3 (винный → угольно-тёмный → тёмно-лесной), акценты ×3 (бордовый, тёмно-синий, глубокий зелёный), светлые ×2 (песочно-золотой, кремовый), 9-й — изумруд/свечение, 10-й — тёплое золото/рамка
+        theme: ["#1b0b0d", "#141210", "#09170f", "#5e1922", "#1e3a8a", "#1b5e36", "#e2b254", "#f4ecd8", "#34b868", "#c99b42"],
+        nameColor: ["#e2b254", "#f4ecd8"],
+        skins: [
+          { name: "BRD — Reeox", file: "assets/skins/brd1.jpg" },
+          { name: "BRD — Fellisio", file: "assets/skins/brd2.jpg" },
+          { name: "BRD — Cavengauu", file: "assets/skins/brd3.jpg" }
+        ] }
     ],
     neutrals: [
       { id: "cop", tags: "COP", name: "Constellation of Predators", leader: "@NoobBurmalda",
