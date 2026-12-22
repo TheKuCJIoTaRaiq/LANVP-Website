@@ -50,15 +50,6 @@ window.LANVP_CONFIG = {
   // leader: "" — лидер неизвестен (покажется меняющаяся надпись).
   relations: {
     allies: [
-      { id: "avalon", tags: "AVA / AVALON", name: "AVALON", leader: "@To_mor1",
-        // фон: основной тёмный #111216 + тёмные тона (#15161a, #191c23), акценты: #323441, #000153, #0b1865, #2323b8, светлый: #fffefc
-        theme: ["#111216", "#15161a", "#191c23", "#323441", "#000153", "#0b1865", "#2323b8", "#fffefc", "#2323b8", "#2323b8"],
-        nameColor: ["#2323b8", "#fffefc"],
-        skins: [
-          { name: "AVA — Galtekron", file: "assets/skins/ava1.png" },
-          { name: "AVA — Magnacetus", file: "assets/skins/ava2.png" },
-          { name: "AVA — Morthorax", file: "assets/skins/ava3.png" }
-        ] },
       { id: "sot", tags: "SOT", name: "SWORD OF THERMIS", leader: "@Polly_0079",
         // фон: глубокий тёмно-зелёный / тёмный янтарь (#0f2419, #2e4a28, #391903), акценты: #2c561a, #6a2d08, #a45314, #fe8405, свечение и светлые: #fcd402, #fcfd5a, #fdfba8
         theme: ["#0f2419", "#2e4a28", "#391903", "#2c561a", "#6a2d08", "#a45314", "#fe8405", "#fdfba8", "#fcd402", "#fcfd5a"],
@@ -168,13 +159,6 @@ window.LANVP_CONFIG = {
         skins: [
           { name: "SpLa — Nolumoth", file: "assets/skins/spla1.jpg" }
         ] },
-      { id: "acmoon", tags: "AcMOON", name: "Artic Moon", leader: "@crimless",
-        // палитра: фон ×3 (градиент: беловатый → серо-фиолетовый → чёрный), акценты ×3 (серо-фиолетовый, дымчатый, серо-голубой), светлые ×2 (ледяной голубой, белёсый), 9-й — серый (свечение, наведение), 10-й — рамка арта
-        theme: ["#cfd8e7", "#5c5c78", "#0b0b0d", "#747385", "#989aa6", "#42425a", "#42425a", "#747385", "#b1b1b9", "#bfcacc"],
-        skins: [
-          { name: "AcMOON — Galiryn", file: "assets/skins/acmoon1.jpg" },
-          { name: "AcMOON — Angelic Warden", file: "assets/skins/acmoon2.jpg" }
-        ] },
       { id: "varu", tags: "VARU", name: "The Emerald Dominion of Pikvaru", leader: "@liwkik",
         // палитра: фон ×3 (градиент: тёмно-зелёный → зелёный → синий, как на скинах), акценты ×3 (зелёные), светлые ×2 (лаймовый, мятный), 9-й — яркий зелёный (свечение, наведение), 10-й — синий (рамка арта)
         theme: ["#09221c", "#123f26", "#00037f", "#177c15", "#219b17", "#46a814", "#6ed129", "#bee9be", "#40cc24", "#0504b0"],
@@ -257,6 +241,15 @@ window.LANVP_CONFIG = {
           { name: "DRIM — Feral Korathos", file: "assets/skins/drim1.jpg" },
           { name: "DRIM — Valkyrie", file: "assets/skins/drim2.jpg" },
           { name: "DRIM — Geortharoc", file: "assets/skins/drim3.jpg" }
+        ] },
+      { id: "avalon", tags: "AVA / AVALON", name: "AVALON", note: "Предали альянс WAF — We Are Family. Предали нашу семью.", noteEn: "Betrayed the WAF alliance — We Are Family. Betrayed our family.",
+        // фон: основной тёмный #111216 + тёмные тона (#15161a, #191c23), акценты: #323441, #000153, #0b1865, #2323b8, светлый: #fffefc
+        theme: ["#111216", "#15161a", "#191c23", "#323441", "#000153", "#0b1865", "#2323b8", "#fffefc", "#2323b8", "#2323b8"],
+        nameColor: ["#2323b8", "#fffefc"],
+        skins: [
+          { name: "AVA — Galtekron", file: "assets/skins/ava1.png" },
+          { name: "AVA — Magnacetus", file: "assets/skins/ava2.png" },
+          { name: "AVA — Morthorax", file: "assets/skins/ava3.png" }
         ] }
     ]
   },
